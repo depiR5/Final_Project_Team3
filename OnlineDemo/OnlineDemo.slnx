@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Demo_BLL/Demo_BLL.csproj" />
+  <Project Path="Demo_DAL/Demo_DAL.csproj" />
+  <Project Path="OnlineDemo_PL/OnlineDemo_PL.csproj" />
+</Solution>

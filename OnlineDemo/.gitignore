@@ -1,0 +1,28 @@
+## Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+artifacts/
+
+## Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Rider / local IDE state
+.idea/
+
+## Test results
+TestResults/
+*.trx
+
+## Local environment and secrets
+.env
+.env.*
+secrets.json
+
