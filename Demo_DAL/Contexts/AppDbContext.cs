@@ -1,4 +1,4 @@
-﻿
+
 using Demo_DAL.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -53,6 +53,13 @@ namespace Demo_DAL.Contexts
             modelBuilder.ApplyConfigurationsFromAssembly(
                 typeof(AppDbContext).Assembly
             );
+
+            // SQL Server rejects multiple cascade paths (Tenant -> Customer -> Order and Tenant -> Order),
+            // and the design uses status flags instead of hard deletes, so no FK cascades.
+            foreach (var fk in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+            {
+                fk.DeleteBehavior = DeleteBehavior.Restrict;
+            }
         }
     }
 }

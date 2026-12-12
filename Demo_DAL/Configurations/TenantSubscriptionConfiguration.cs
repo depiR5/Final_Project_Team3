@@ -9,7 +9,7 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
     public void Configure(EntityTypeBuilder<TenantSubscription> b)
     {
         b.ToTable("TenantSubscriptions", "dbo");
-        b.HasKey(x => Id);
+        b.HasKey(x => x.Id);
         b.Property(x=>x.Id).HasDefaultValueSql("NEWSEQUENTIALID()"); b.Property(x=>x.Status).HasMaxLength(20).HasDefaultValue("Active");
         b.HasOne<Tenant>().WithMany().HasForeignKey(x=>x.TenantId); b.HasOne<Plan>().WithMany().HasForeignKey(x=>x.PlanId);
     }
