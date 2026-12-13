@@ -1,0 +1,52 @@
+@using System.Globalization
+@model IReadOnlyList<CustomerRowDto>
+@{
+    ViewData["Title"] = "Customers";
+    Layout = "_OwnerLayout";
+}
+
+<div class="page-head">
+    <div><span class="chip">Relationships</span><h1 style="margin-top:10px">Customers</h1>
+    <p>People who have ordered from your store.</p></div>
+    <a class="btn" asp-controller="Dashboard" asp-action="Orders">View orders</a>
+</div>
+<div class="notice" style="margin-bottom:16px">Customer details are private to you and your team.</div>
+
+<div class="stats dashboard-stats" style="margin-bottom:16px">
+    <div class="stat"><div class="label">Customers</div><div class="value">@Model.Count</div><div class="foot">Unique customers</div></div>
+    <div class="stat"><div class="label">Orders placed</div><div class="value">@Model.Sum(c => c.OrderCount)</div><div class="foot">Across all customers</div></div>
+    <div class="stat"><div class="label">Returning customers</div><div class="value">@Model.Count(c => c.OrderCount > 1)</div><div class="foot">More than one order</div></div>
+</div>
+
+<section class="card@(Model.Count == 0 ? "" : " flush")">
+    @if (Model.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateViewModel {
+            Icon = "users",
+            Title = "No customers yet",
+            Message = "Customers appear here after they place their first order with your store." })" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th>Customer</th><th>Phone</th><th>Email</th><th>Orders</th><th>Total ordered</th><th>Last order</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td><strong>@c.FullName</strong></td>
+                        <td>@c.Phone</td>
+                        <td>@(c.Email ?? "—")</td>
+                        <td class="num">@c.OrderCount</td>
+                        <td class="num nowrap">EGP @c.TotalOrdered.ToString("N2", CultureInfo.InvariantCulture)</td>
+                        <td class="nowrap">@(c.LastOrderUtc?.ToString("dd MMM yyyy", CultureInfo.InvariantCulture) ?? "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,8 +1,25 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Localy · Your store, your way";
+    Layout = "_AuthLayout";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="home-page">
+    <header class="home-nav">
+        <a class="logo" asp-controller="Home" asp-action="Index">local <b>y</b></a>
+        <nav aria-label="Account actions">
+            <a class="btn" asp-controller="Account" asp-action="SignIn">Sign in</a>
+            <a class="btn primary" asp-controller="Account" asp-action="SignUp">Open Store</a>
+        </nav>
+    </header>
+    <main class="home-hero">
+        <span class="chip">Made for local brands</span>
+        <h1>Your store,<br /><span>your way.</span></h1>
+        <p>Bring your products, orders, and customers together in one simple place. Open your store and share one link with everyone.</p>
+        <div class="home-actions">
+            <a class="btn primary" asp-controller="Account" asp-action="SignUp">Open Store</a>
+            <a class="btn" asp-controller="Account" asp-action="SignIn">Sign in</a>
+        </div>
+        <div class="home-points"><span>One link for your customers</span><span>Simple order management</span><span>Built for your team</span></div>
+    </main>
+    <footer class="home-footer"><span>local <b>y</b></span><span>Helping local businesses grow.</span></footer>
 </div>

@@ -1,0 +1,40 @@
+@model AccountProfileViewModel
+@{
+    ViewData["Title"] = "My account";
+    Layout = "_OwnerLayout";
+    var notice = TempData["Notice"] as string;
+}
+
+<div class="page-head">
+    <h1>My account</h1>
+    <p>Personal profile and security for the signed-in owner.</p>
+</div>
+
+@if (!string.IsNullOrEmpty(notice))
+{
+    <div class="notice mint account-notice" role="status">@notice</div>
+}
+
+<div class="stack account-layout">
+    <form class="card stack account-profile-form" method="post" asp-action="UpdateProfile" novalidate data-auth-form>
+        <h3>Personal information</h3>
+        <div class="account-fields">
+        <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.FullName), Label = "Full name", Autocomplete = "name", Rule = "name", Value = Model.FullName, Error = ViewData.FirstError(nameof(Model.FullName)) })" />
+        <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Phone), Label = "Phone", Type = "tel", Autocomplete = "tel", Rule = "optional-phone", Required = false, Value = Model.Phone, Error = ViewData.FirstError(nameof(Model.Phone)) })" />
+        <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Email), Label = "Email", Type = "email", Autocomplete = "email", Rule = "email", Value = Model.Email, Error = ViewData.FirstError(nameof(Model.Email)) })" />
+        </div>
+        <div class="row">
+            <button class="btn primary" type="submit">Save changes</button>
+            <a class="btn" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+
+    <form class="card stack account-password-form" method="post" asp-action="ChangePassword" novalidate data-auth-form>
+        <h3>Change password</h3>
+        <div class="account-fields password-fields">
+        <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = "CurrentPassword", Label = "Current password", Type = "password", Autocomplete = "current-password", Rule = "current-password", Required = false, Error = ViewData.FirstError("CurrentPassword") })" />
+        <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = "NewPassword", Label = "New password", Type = "password", Placeholder = "At least 8 characters", Autocomplete = "new-password", Rule = "new-password", Required = false, Error = ViewData.FirstError("NewPassword") })" />
+        </div>
+        <div><button class="btn primary" type="submit">Update password</button></div>
+    </form>
+</div>

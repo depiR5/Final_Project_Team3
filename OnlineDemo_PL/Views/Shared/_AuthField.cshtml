@@ -1,0 +1,41 @@
+@model AuthFieldViewModel
+@{
+    var id = "f-" + Model.Name;
+    var hasError = !string.IsNullOrEmpty(Model.Error);
+}
+<div class="field@(Model.FullWidth ? " full" : "")@(hasError ? " invalid" : "")">
+    <label for="@id">@Model.Label@if (Model.Required){<span class="req">Required</span>}</label>
+    @if (Model.Type == "select")
+    {
+        <select id="@id" name="@Model.Name" data-rule="@Model.Rule"
+                aria-invalid="@(hasError ? "true" : null)"
+                aria-describedby="@(hasError ? id + "-err" : null)">
+            @if (!string.IsNullOrEmpty(Model.Placeholder))
+            {
+                <option value="">@Model.Placeholder</option>
+            }
+            @foreach (var option in Model.Options ?? Enumerable.Empty<string>())
+            {
+                <option value="@option" selected="@(option == Model.Value ? "selected" : null)">@option</option>
+            }
+        </select>
+    }
+    else if (Model.Type == "textarea")
+    {
+        <textarea id="@id" name="@Model.Name" rows="4" placeholder="@Model.Placeholder" data-rule="@Model.Rule"
+                  aria-invalid="@(hasError ? "true" : null)"
+                  aria-describedby="@(hasError ? id + "-err" : null)">@Model.Value</textarea>
+    }
+    else
+    {
+        <input id="@id" name="@Model.Name" type="@Model.Type" value="@Model.Value"
+               placeholder="@Model.Placeholder" autocomplete="@Model.Autocomplete"
+               data-rule="@Model.Rule"
+               aria-invalid="@(hasError ? "true" : null)"
+               aria-describedby="@(hasError ? id + "-err" : null)" />
+    }
+    @if (hasError)
+    {
+        <p class="err" id="@(id)-err">@Model.Error</p>
+    }
+</div>

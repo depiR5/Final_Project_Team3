@@ -1,0 +1,57 @@
+@using System.Globalization
+@model IReadOnlyList<ProductRowDto>
+@{
+    ViewData["Title"] = "Products";
+    Layout = "_OwnerLayout";
+    var store = (OwnerStoreDto)ViewData["Store"]!;
+}
+
+<div class="page-head">
+    <div><span class="chip">Catalogue</span><h1 style="margin-top:10px">Products</h1>
+    <p>Your catalogue and stock levels. Keep availability up to date for customers.</p></div>
+    <a class="btn" asp-controller="StoreSettings" asp-action="Index">Store settings</a>
+</div>
+
+<div class="stats dashboard-stats" style="margin-bottom:16px">
+    <div class="stat"><div class="label">Products listed</div><div class="value">@Model.Count</div><div class="foot">Across your catalogue</div></div>
+    <div class="stat"><div class="label">Low stock</div><div class="value">@Model.Count(p => p.StockQty is > 0 and <= 5)</div><div class="foot">Five units or fewer</div></div>
+    <div class="stat"><div class="label">Out of stock</div><div class="value">@Model.Count(p => p.StockQty <= 0)</div><div class="foot">Review availability</div></div>
+</div>
+
+<section class="card@(Model.Count == 0 ? "" : " flush")">
+    @if (Model.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateViewModel {
+            Icon = "box",
+            Title = "No products yet",
+            Message = store.IsLive
+                ? "Products you add will appear here with their price and stock, and customers will see the published ones on your store page."
+                : "Products you add will appear here with their price and stock. Your store is hidden from customers until it is approved and published." })" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th>Product / SKU</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td><strong>@p.Name</strong><br /><span class="muted tiny">@p.Sku</span></td>
+                        <td>@(p.CategoryName ?? "—")</td>
+                        <td class="num nowrap">@p.Currency @p.Price.ToString("N2", CultureInfo.InvariantCulture)</td>
+                        <td class="num nowrap">
+                            @p.StockQty
+                            @if (p.StockQty <= 0) { <span class="pill out">Out</span> }
+                            else if (p.StockQty <= 5) { <span class="pill low">Low</span> }
+                        </td>
+                        <td><span class="pill @p.Status.ToLowerInvariant()">@p.Status</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

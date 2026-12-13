@@ -1,0 +1,43 @@
+@model StoreProfileViewModel
+@{
+    ViewData["Title"] = "Store profile";
+    Layout = "_OwnerLayout";
+    ViewData["Onboarding"] = true;
+    var generalError = ViewData.FirstError("");
+}
+
+<div class="page-head">
+    <h1>Store profile</h1>
+    <p>Send your store details for review. You can add products from your dashboard while we review.</p>
+</div>
+<partial name="_Stepper" model="@(2)" />
+
+<form class="card stack onboarding-card profile-card" method="post" asp-action="Profile" enctype="multipart/form-data" novalidate data-auth-form>
+    @if (!string.IsNullOrEmpty(generalError))
+    {
+        <div class="notice danger" role="alert">@generalError</div>
+    }
+
+    <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Name), Label = "Store name", Rule = "store-name", Value = Model.Name, Error = ViewData.FirstError(nameof(Model.Name)) })" />
+    <div class="form-grid">
+        <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Category), Label = "Category", Type = "select", Placeholder = "Choose a category", Options = StoreOptions.Categories, Rule = "choose-category", Value = Model.Category, Error = ViewData.FirstError(nameof(Model.Category)) })" />
+        <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.City), Label = "City", Type = "select", Placeholder = "Choose a city", Options = StoreOptions.Cities, Rule = "choose-city", Value = Model.City, Error = ViewData.FirstError(nameof(Model.City)) })" />
+    </div>
+    <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.About), Label = "About your brand", Type = "textarea", Required = false, Value = Model.About, Error = ViewData.FirstError(nameof(Model.About)) })" />
+
+    <div class="field logo-upload">
+        <label for="Logo">Store logo or image <span class="muted small">(optional · PNG, JPG, GIF or WebP · up to 3 MB)</span></label>
+        <label class="upload-pick" for="Logo"><span class="upload-icon" aria-hidden="true">↑</span><span><strong>Choose a store image</strong><small>Square images work best. You can change this later.</small></span></label>
+        <input id="Logo" name="Logo" type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-image-input />
+        @if (ViewData.FirstError(nameof(Model.Logo)) is string logoError) { <p class="err">@logoError</p> }
+        <div class="image-preview" data-image-preview-wrap @(!string.IsNullOrEmpty(Model.LogoUrl) ? null : "hidden")>
+            <img src="@Model.LogoUrl" alt="Store logo preview" data-image-preview />
+            <span><strong data-image-name>@(!string.IsNullOrEmpty(Model.LogoUrl) ? "Current store image" : "Image preview")</strong><small>Shown on your public store page</small></span>
+        </div>
+    </div>
+
+    <button class="btn primary block" type="submit">Send for review</button>
+    <p class="muted small">
+        <a class="link" asp-action="StoreName">&larr; Back to store name and link</a>
+    </p>
+</form>

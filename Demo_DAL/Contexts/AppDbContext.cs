@@ -53,6 +53,13 @@ namespace Demo_DAL.Contexts
             modelBuilder.ApplyConfigurationsFromAssembly(
                 typeof(AppDbContext).Assembly
             );
+
+            // SQL Server rejects multiple cascade paths (e.g. Tenants -> Orders -> ... and Tenants -> Customers -> Orders).
+            // Localy_DB.sql defines no ON DELETE CASCADE, so use NO ACTION for every foreign key to match it.
+            foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+            {
+                foreignKey.DeleteBehavior = DeleteBehavior.NoAction;
+            }
         }
     }
 }

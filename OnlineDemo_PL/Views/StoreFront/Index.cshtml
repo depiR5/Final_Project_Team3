@@ -1,0 +1,65 @@
+@model OwnerStoreDto
+@{
+    Layout = null;
+    ViewData["Title"] = Model.Name;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Model.Name - Localy</title>
+    <script>try { if (localStorage.getItem('localy-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { }</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/owner-auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/owner-dashboard.css" asp-append-version="true" />
+</head>
+<body>
+<div class="store" style="--brand:@StoreTheme.Hex(Model.Accent)">
+    @if (!Model.IsLive)
+    {
+        <div class="notice amber" style="border-radius:0;text-align:center" role="alert">
+            This store is not published yet. Only you can see this preview.
+        </div>
+    }
+    <header class="store-head">
+        <div class="container">
+            <a class="brand-mark" href="@Url.Action("Index", "StoreFront", new { slug = Model.Slug })">
+                @if (!string.IsNullOrEmpty(Model.LogoUrl)) { <img src="@Model.LogoUrl" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:50%;vertical-align:middle" /> }
+                else { <span class="cl">@StoreTheme.Initials(Model.Name)</span> }@Model.Name
+            </a>
+            <button class="theme-toggle store-theme-toggle" type="button" data-theme-toggle aria-pressed="false">☾ <span>Dark mode</span></button>
+        </div>
+    </header>
+    <main class="store-main">
+        <div class="container">
+            <section class="hero-store">
+                <div>
+                    <span class="chip dark">@(Model.City ?? "Local brand")</span>
+                    <h1>@Model.Name</h1>
+                    <p>@(string.IsNullOrWhiteSpace(Model.About) ? "Discover products from this independent local shop." : Model.About)</p>
+                </div>
+                <div class="ph hero-visual">
+                    @if (!string.IsNullOrEmpty(Model.LogoUrl)) { <img src="@Model.LogoUrl" alt="@Model.Name" /> }
+                    else { <span class="hero-initials">@StoreTheme.Initials(Model.Name)</span> }
+                    <span class="hero-caption">@(Model.Category ?? "Local collection")</span>
+                </div>
+            </section>
+            <div class="section-title"><h2>New arrivals</h2></div>
+            <section class="card">
+                <partial name="_EmptyState" model="@(new EmptyStateViewModel { Icon = "box", Title = "No products yet", Message = "This store has not added any products yet. Check back soon." })" />
+            </section>
+        </div>
+    </main>
+    <footer class="store-foot">
+        <div class="container row between">
+            <span>@(Model.Name + (string.IsNullOrEmpty(Model.City) ? "" : " · " + Model.City))</span>
+            <span>Powered by <b class="logo" style="font-size:14px">local <b>y</b></b></span>
+        </div>
+    </footer>
+</div>
+<script src="~/js/theme-toggle.js" asp-append-version="true"></script>
+</body>
+</html>
