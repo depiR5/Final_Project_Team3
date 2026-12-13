@@ -1,3 +1,4 @@
+using Demo_BLL.Services;
 using Microsoft.AspNetCore.Mvc;
 using OnlineDemo_PL.ViewModels;
 using System.Diagnostics;
@@ -6,9 +7,13 @@ namespace OnlineDemo_PL.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly IStorefrontService _storefront;
+        public HomeController(IStorefrontService storefront) => _storefront = storefront;
+
+        // Shop discovery: قايمة المتاجر المنشورة + بحث باسم المتجر أو منتجاته
+        public async Task<IActionResult> Index(string? q)
         {
-            return View();
+            return View(new HomeViewModel { Query = q, Stores = await _storefront.GetOpenStoresAsync(q) });
         }
 
         public IActionResult Privacy()

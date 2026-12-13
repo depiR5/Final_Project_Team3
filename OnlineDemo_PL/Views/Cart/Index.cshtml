@@ -1,0 +1,110 @@
+@model CartViewModel
+@{
+    Layout = "_StoreLayout";
+    var slug = Model.Store.Slug;
+    var c = Model.Cart;
+    var changed = c.Lines.Where(l => l.PriceChanged).ToList();
+}
+<div class="row between page-head">
+    <h1 class="page-title">Your bag</h1>
+    <a class="link" asp-controller="Store" asp-action="Catalog" asp-route-slug="@slug">Continue shopping</a>
+</div>
+
+@if (changed.Any())
+{
+    <div class="notice amber" role="alert">
+        <strong>@(changed.Count == 1 ? "One item changed since you added it." : $"{changed.Count} items changed since you added them.")</strong>
+        Review the updated price before placing your order.
+    </div>
+}
+
+@if (c.Lines.Any())
+{
+    <div class="cart-grid">
+        <div class="card">
+            @foreach (var l in c.Lines)
+            {
+                <div class="line-item">
+                    <div class="ph tone-@ViewHelpers.Tone(l.Sku)">@l.Sku</div>
+                    <div>
+                        <a asp-controller="Store" asp-action="Product" asp-route-slug="@slug" asp-route-id="@l.ProductId"><strong>@l.Name</strong></a>
+                        <div class="muted small">SKU @l.Sku · Qty @l.Quantity</div>
+                        @if (l.PriceChanged)
+                        {
+                            <div class="small warn">Price updated from @ViewHelpers.Egp(l.PreviousPrice!.Value) to @ViewHelpers.Egp(l.UnitPrice)</div>
+                        }
+                        @if (l.ExceedsStock)
+                        {
+                            <div class="small danger-t">Only @l.Stock available. Lower the quantity.</div>
+                        }
+                        else if (l.Stock <= 5)
+                        {
+                            <div class="small warn">Only @l.Stock left</div>
+                        }
+                        <div class="row" style="margin-top:8px">
+                            <div class="qty">
+                                <form method="post" asp-controller="Cart" asp-action="Change" asp-route-slug="@slug">
+                                    <input type="hidden" name="productId" value="@l.ProductId" />
+                                    <input type="hidden" name="delta" value="-1" />
+                                    <button type="submit" aria-label="Decrease quantity of @l.Name">−</button>
+                                </form>
+                                <output>@l.Quantity</output>
+                                <form method="post" asp-controller="Cart" asp-action="Change" asp-route-slug="@slug">
+                                    <input type="hidden" name="productId" value="@l.ProductId" />
+                                    <input type="hidden" name="delta" value="1" />
+                                    <button type="submit" aria-label="Increase quantity of @l.Name">+</button>
+                                </form>
+                            </div>
+                            <form method="post" asp-controller="Cart" asp-action="Remove" asp-route-slug="@slug">
+                                <input type="hidden" name="productId" value="@l.ProductId" />
+                                <button class="link danger-t" type="submit">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="amt">@ViewHelpers.Egp(l.LineTotal)</div>
+                </div>
+            }
+        </div>
+
+        <aside class="card stack">
+            <h3>Order summary</h3>
+            <form method="post" asp-controller="Cart" asp-action="ApplyCode" asp-route-slug="@slug" class="stack" style="gap:8px">
+                <div class="field">
+                    <label for="code">Discount code</label>
+                    <div class="code-row">
+                        <input type="text" id="code" name="code" value="@Model.CodeInput" placeholder="Enter code" autocomplete="off" />
+                        <button class="btn" type="submit">Apply</button>
+                    </div>
+                </div>
+                @if (c.CodeMessage != null)
+                {
+                    <p class="err" role="alert">@c.CodeMessage</p>
+                }
+                else if (c.DiscountCode != null && c.Discount > 0)
+                {
+                    <p class="small ok-t">@c.DiscountCode applied</p>
+                }
+            </form>
+
+            <div class="summary">
+                <div class="r"><span>Subtotal</span><span class="num">@ViewHelpers.Egp(c.Subtotal)</span></div>
+                <div class="r"><span>Discount</span><span class="num">@(c.Discount > 0 ? "−" + ViewHelpers.Egp(c.Discount) : ViewHelpers.Egp(0))</span></div>
+                <div class="r"><span>Delivery</span><span class="muted">Calculated at checkout</span></div>
+                <div class="r total"><span>Total before delivery</span><span class="num">@ViewHelpers.Egp(c.TotalBeforeDelivery)</span></div>
+            </div>
+
+            <form method="post" asp-controller="Cart" asp-action="Checkout" asp-route-slug="@slug">
+                <button class="btn brand block" type="submit" disabled="@(!Model.CanOrder)">Continue to checkout</button>
+            </form>
+            <p class="muted small">Final stock and delivery are checked at checkout.</p>
+        </aside>
+    </div>
+}
+else
+{
+    <div class="card tint">
+        <h3>Your bag is empty</h3>
+        <p class="muted small">Add something you like and it will wait here.</p>
+        <a class="btn brand" asp-controller="Store" asp-action="Catalog" asp-route-slug="@slug">Browse products</a>
+    </div>
+}

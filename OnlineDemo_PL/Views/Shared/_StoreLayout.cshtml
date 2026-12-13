@@ -1,0 +1,62 @@
+@{
+    var h = (StoreHeaderViewModel)ViewData["Header"]!;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Localy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="~/css/storefront.css" asp-append-version="true" />
+</head>
+<body>
+<div class="store" style="--brand:@h.Accent">
+    @if (h.Banner != null)
+    {
+        <div class="notice amber banner" role="alert">@h.Banner</div>
+    }
+    <header class="store-head">
+        <div class="container">
+            <a class="brand-mark" asp-controller="Store" asp-action="Index" asp-route-slug="@h.Slug">
+                <span class="cl">@ViewHelpers.Initials(h.Name)</span>@h.Name
+            </a>
+            <nav class="store-nav" aria-label="Store">
+                <a asp-controller="Store" asp-action="Index" asp-route-slug="@h.Slug">Home</a>
+                <a asp-controller="Store" asp-action="Catalog" asp-route-slug="@h.Slug">Shop</a>
+                <a asp-controller="Home" asp-action="Index">All stores</a>
+            </nav>
+            <form class="store-search" method="get" asp-controller="Store" asp-action="Catalog" asp-route-slug="@h.Slug" role="search">
+                <input type="search" name="q" placeholder="Search this store" aria-label="Search this store" value="@h.SearchQuery" />
+            </form>
+            <div class="store-account">
+                <partial name="~/Views/CustomerAccount/_AccountLinks.cshtml" model="h.Slug" />
+            </div>
+            <a class="bag-link" asp-controller="Cart" asp-action="Index" asp-route-slug="@h.Slug">Bag <span>@h.BagCount</span></a>
+        </div>
+    </header>
+
+    <main class="store-main">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="store-foot">
+        <div class="container row between">
+            <span>@h.Name</span>
+            <span>Powered by <b class="logo">local <b>y</b></b></span>
+        </div>
+    </footer>
+</div>
+
+@if (TempData["Toast"] is string toast)
+{
+    <div id="toast" class="show" role="status" aria-live="polite">@toast</div>
+    <script>setTimeout(function(){var t=document.getElementById('toast'); if(t) t.classList.remove('show');}, 3000);</script>
+}
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

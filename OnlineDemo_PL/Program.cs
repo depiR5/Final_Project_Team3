@@ -1,4 +1,5 @@
 using Demo_BLL;
+using OnlineDemo_PL.Routing;
 using OnlineDemo_PL.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,8 @@ namespace OnlineDemo_PL
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            // قيد الـ slug: يمنع إن /Home أو /css وغيرهم يتفسّروا كأنهم متاجر
+            builder.Services.Configure<RouteOptions>(o => o.ConstraintMap["storeSlug"] = typeof(StoreSlugRouteConstraint));
             builder.Services.AddDbContext<Demo_DAL.Contexts.AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -63,6 +66,22 @@ namespace OnlineDemo_PL
             app.UseAuthorization();
 
             app.MapStaticAssets();
+
+            // السلة: /{slug}/cart/{action}  (لازم تيجي قبل route المتجر)
+            app.MapControllerRoute(
+                name: "store-cart",
+                pattern: "{slug:storeSlug}/cart/{action=Index}",
+                defaults: new { controller = "Cart" })
+                .WithStaticAssets();
+
+            // المتجر: /{slug} و/{slug}/catalog و/{slug}/product/{id}
+            // (مسارات الحساب {slug}/account/... بتاعة أحمد attribute routes ومش بتتعارض لأن مفيش action بالاسم ده هنا)
+            app.MapControllerRoute(
+                name: "store",
+                pattern: "{slug:storeSlug}/{action=Index}/{id?}",
+                defaults: new { controller = "Store" })
+                .WithStaticAssets();
+
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")

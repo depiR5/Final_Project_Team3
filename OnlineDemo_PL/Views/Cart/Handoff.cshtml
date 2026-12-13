@@ -1,0 +1,28 @@
+@model CheckoutHandoff
+@{
+    Layout = "_StoreLayout";
+}
+<h1 class="page-title">Checkout handoff (placeholder)</h1>
+<div class="notice amber">
+    صفحة مؤقتة: دي البيانات اللي السلة بتسلّمها لصفحة الـ Checkout (طلعت). بتتشال لما الـ Checkout الحقيقي يتعمل.
+</div>
+<div class="card stack" style="margin-top:16px">
+    <p><strong>Store:</strong> @Model.StoreName (@Model.TenantId)<br />
+        <strong>Cart:</strong> @Model.CartId · <strong>Buyer:</strong> @(Model.CustomerId?.ToString() ?? "Guest") · <strong>Guest checkout allowed:</strong> @Model.AllowGuestCheckout<br />
+        <strong>Shipping flat fee (StoreSettings):</strong> @ViewHelpers.Egp(Model.ShippingFlatFee) · <strong>DiscountId:</strong> @(Model.DiscountId?.ToString() ?? "none")</p>
+    <table class="tbl">
+        <thead><tr><th>SKU</th><th>Name</th><th>Unit</th><th>Qty</th><th>Line</th></tr></thead>
+        <tbody>
+        @foreach (var l in Model.Lines)
+        {
+            <tr><td>@l.Sku</td><td>@l.Name</td><td>@ViewHelpers.Egp(l.UnitPrice)</td><td>@l.Quantity</td><td>@ViewHelpers.Egp(l.LineTotal)</td></tr>
+        }
+        </tbody>
+    </table>
+    <div class="summary">
+        <div class="r"><span>Subtotal</span><span class="num">@ViewHelpers.Egp(Model.Subtotal)</span></div>
+        <div class="r"><span>Discount @(Model.DiscountCode != null ? $"({Model.DiscountCode})" : "")</span><span class="num">−@ViewHelpers.Egp(Model.Discount)</span></div>
+        <div class="r total"><span>Total before delivery</span><span class="num">@ViewHelpers.Egp(Model.TotalBeforeDelivery)</span></div>
+    </div>
+    <a class="link" asp-action="Index" asp-route-slug="@(Context.Request.RouteValues["slug"]?.ToString())">← Back to bag</a>
+</div>

@@ -1,0 +1,82 @@
+@model ProductDetailViewModel
+@{
+    Layout = "_StoreLayout";
+    var p = Model.Product;
+    var slug = Model.Store.Slug;
+    var max = Math.Max(p.Stock, 1);
+}
+<nav class="crumbs" aria-label="Breadcrumb">
+    <a asp-action="Index" asp-route-slug="@slug">Home</a> /
+    <a asp-action="Catalog" asp-route-slug="@slug" asp-route-cat="@p.CategorySlug">@p.CategoryName</a> /
+    <span>@p.Name</span>
+</nav>
+
+<div class="detail">
+    <div class="gallery">
+        <div class="ph main-img tone-@ViewHelpers.Tone(p.CategoryName)">@p.CategoryName</div>
+        <div class="thumbs">
+            <div class="ph tone-@ViewHelpers.Tone(p.CategoryName)"></div>
+            <div class="ph tone-@ViewHelpers.Tone(p.CategoryName)"></div>
+            <div class="ph tone-@ViewHelpers.Tone(p.CategoryName)"></div>
+        </div>
+    </div>
+
+    <div class="stack">
+        <div>
+            <span class="eyebrow">@p.CategoryName</span>
+            <h1>@p.Name</h1>
+            <div class="price-l">@ViewHelpers.Egp(p.Price)</div>
+            <p class="muted">@p.Description</p>
+        </div>
+
+        <div>
+            @if (p.Stock <= 0) { <span class="pill out">Sold out</span> }
+            else if (p.Stock <= 5) { <span class="pill low">Only @p.Stock left</span> }
+            else { <span class="pill ok">In stock</span> }
+        </div>
+
+        <form method="post" asp-controller="Cart" asp-action="Add" asp-route-slug="@slug" class="stack">
+            <input type="hidden" name="productId" value="@p.Id" />
+            <div class="row">
+                <span class="small strong">Quantity</span>
+                <div class="qty">
+                    <button type="button" aria-label="Decrease quantity" onclick="step(-1)">−</button>
+                    <input id="qty" name="qty" type="number" value="1" min="1" max="@max" aria-live="polite" />
+                    <button type="button" aria-label="Increase quantity" onclick="step(1)">+</button>
+                </div>
+            </div>
+            <div class="row">
+                <button class="btn brand grow" type="submit" disabled="@(!Model.CanOrder)">
+                    @(p.Stock <= 0 ? "Sold out" : "Add to bag")
+                </button>
+            </div>
+        </form>
+
+        <div class="cod">
+            <strong>Cash on delivery</strong>
+            <p class="muted small">Delivery cost and area confirmed at checkout.</p>
+        </div>
+
+        @if (Model.Related.Any())
+        {
+            <p class="small muted">
+                You may also like:
+                @foreach (var m in Model.Related)
+                {
+                    <a class="link" asp-action="Product" asp-route-slug="@slug" asp-route-id="@m.Id">@m.Name.ToLowerInvariant()</a>
+                    @(m == Model.Related.Last() ? "" : " · ")
+                }
+            </p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function step(d) {
+        var i = document.getElementById('qty');
+        var v = Math.min(Math.max((parseInt(i.value) || 1) + d, 1), parseInt(i.max) || 1);
+        i.value = v;
+    }
+</script>
+}

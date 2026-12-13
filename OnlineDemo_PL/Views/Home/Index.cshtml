@@ -1,8 +1,34 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Discover stores";
 }
+<div class="py-4">
+    <h1 class="display-6">Find your next favorite from local shops</h1>
+    <p class="text-muted">Explore independent Egyptian brands and shop directly from the people who make them.</p>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    <form method="get" class="d-flex gap-2 my-3" style="max-width:520px">
+        <input type="search" name="q" value="@Model.Query" class="form-control" placeholder="Search stores or products…" aria-label="Search stores" />
+        <button class="btn btn-success" type="submit">Search</button>
+    </form>
+
+    <h2 class="h5 mt-4">Stores ready to explore <span class="text-muted small">(@Model.Stores.Count open)</span></h2>
+    <div class="row g-3 mt-1">
+        @foreach (var s in Model.Stores)
+        {
+            <div class="col-12 col-md-4">
+                <a class="card h-100 text-decoration-none text-dark" asp-controller="Store" asp-action="Index" asp-route-slug="@s.Slug">
+                    <div class="card-body">
+                        <div class="small text-muted">@s.Slug</div>
+                        <h3 class="h5 mt-1">@s.Name</h3>
+                        <p class="small text-muted mb-2">@s.Description</p>
+                        <span class="text-success">Explore store →</span>
+                    </div>
+                </a>
+            </div>
+        }
+        @if (!Model.Stores.Any())
+        {
+            <p class="text-muted">No stores match your search.</p>
+        }
+    </div>
 </div>
