@@ -10,6 +10,9 @@ namespace OnlineDemo_PL
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddScoped<
+Microsoft.AspNetCore.Identity.IPasswordHasher<Demo_DAL.Models.User>,
+Microsoft.AspNetCore.Identity.PasswordHasher<Demo_DAL.Models.User>>();
             builder.Services.AddDbContext<Demo_DAL.Contexts.AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
