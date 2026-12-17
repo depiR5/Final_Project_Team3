@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Provides PasswordHasher<T> (Microsoft.Extensions.Identity.Core) and DI abstractions without extra packages. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 

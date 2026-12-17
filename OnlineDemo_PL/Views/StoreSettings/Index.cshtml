@@ -1,0 +1,107 @@
+@model StoreSettingsViewModel
+@{
+    ViewData["Title"] = "Store settings";
+    Layout = "_OwnerLayout";
+    var store = (OwnerStoreDto)ViewData["Store"]!;
+    var notice = TempData["Notice"] as string;
+    var error = TempData["Error"] as string;
+    var generalError = ViewData.FirstError("");
+    var slugError = ViewData.FirstError(nameof(Model.Slug));
+    var accentError = ViewData.FirstError(nameof(Model.Accent));
+
+    var suspended = store.Status == "Suspended";
+    var statusLabel = suspended ? "SUSPENDED" : store.IsLive ? "LIVE" : "UNPUBLISHED";
+    var statusClass = suspended ? "suspended" : store.IsLive ? "live" : "unpublished";
+    var statusText = suspended
+        ? "Localy has paused your store."
+        : store.IsLive
+            ? "Your store is public."
+            : store.ReviewStatus == StoreReviewStatus.Approved
+                ? "Your store is approved. Publish it when you are ready."
+                : "Your store is hidden from customers while its application is: " + store.ReviewStatus.ToLowerInvariant() + ".";
+}
+
+<div class="page-head">
+    <h1>Store settings</h1>
+    <p>Only the owner can change store identity.</p>
+</div>
+
+@if (!string.IsNullOrEmpty(notice))
+{
+    <div class="notice mint" role="status" style="margin-bottom:16px">@notice</div>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="notice danger" role="alert" style="margin-bottom:16px">@error</div>
+}
+
+<div class="two-col">
+    <form class="card stack" method="post" asp-action="Index" novalidate data-auth-form data-store-link
+          data-check-url="@Url.Action("SlugCheck", "Onboarding")">
+        <h3>Brand profile</h3>
+        @if (!string.IsNullOrEmpty(generalError))
+        {
+            <div class="notice danger" role="alert">@generalError</div>
+        }
+        <div class="form-grid">
+            <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Name), Label = "Store name", Rule = "store-name", Value = Model.Name, Error = ViewData.FirstError(nameof(Model.Name)), FullWidth = true })" />
+            <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.ContactPhone), Label = "Contact phone", Type = "tel", Rule = "optional-phone", Required = false, Value = Model.ContactPhone, Error = ViewData.FirstError(nameof(Model.ContactPhone)), Autocomplete = "tel" })" />
+            <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.ContactEmail), Label = "Contact email", Type = "email", Rule = "optional-email", Required = false, Value = Model.ContactEmail, Error = ViewData.FirstError(nameof(Model.ContactEmail)), Autocomplete = "email" })" />
+            <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.City), Label = "City", Type = "select", Placeholder = "Choose a city", Options = StoreOptions.Cities, Rule = "choose-city", Value = Model.City, Error = ViewData.FirstError(nameof(Model.City)) })" />
+        </div>
+
+        <div class="field">
+            <label>Accent colour</label>
+            <div class="swatch-pick">
+                @foreach (var accent in StoreOptions.Accents)
+                {
+                    <label class="swatch">
+                        <input type="radio" name="Accent" value="@accent" checked="@((Model.Accent ?? StoreOptions.DefaultAccent) == accent ? "checked" : null)" />
+                        <i style="background:@StoreTheme.Hex(accent)"></i>@accent
+                    </label>
+                }
+            </div>
+            @if (accentError != null)
+            {
+                <p class="err">@accentError</p>
+            }
+        </div>
+
+        <div class="field@(slugError != null ? " invalid" : "")">
+            <label for="f-Slug">Store link</label>
+            <input id="f-Slug" name="Slug" type="text" value="@Model.Slug" maxlength="63" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" data-rule="slug" data-slug-input
+                   aria-invalid="@(slugError != null ? "true" : null)" aria-describedby="slug-hint" />
+            <p class="hint" id="slug-hint">
+                @Context.Request.Host/s/<b data-slug-preview>@(string.IsNullOrEmpty(Model.Slug) ? store.Slug : Model.Slug)</b> ·
+                <span data-slug-status>Changing it can break shared links.</span>
+            </p>
+            @if (slugError != null)
+            {
+                <p class="err" id="f-Slug-err">@slugError</p>
+            }
+        </div>
+
+        <div class="row">
+            <button class="btn primary" type="submit">Save changes</button>
+            <a class="btn" href="@Url.Action("Index", "StoreFront", new { slug = store.Slug })" target="_blank" rel="noopener">Preview store</a>
+        </div>
+    </form>
+
+    <aside class="stack">
+        <section class="card stack">
+            <div class="card-head" style="margin:0">
+                <h3>Store status</h3>
+                <span class="pill @statusClass">@statusLabel</span>
+            </div>
+            <p class="muted small">@statusText</p>
+            @if (!suspended && (store.IsLive || store.ReviewStatus == StoreReviewStatus.Approved))
+            {
+                <form method="post" asp-action="Publish">
+                    <input type="hidden" name="publish" value="@(store.IsLive ? "false" : "true")" />
+                    <button class="btn @(store.IsLive ? "" : "primary")" type="submit">@(store.IsLive ? "Unpublish store" : "Publish store")</button>
+                </form>
+            }
+        </section>
+    </aside>
+</div>

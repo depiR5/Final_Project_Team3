@@ -1,0 +1,14 @@
+@model OnlineDemo_PL.ViewModels.Account.SignInViewModel
+@{ ViewData["Title"] = "Platform Admin Sign In"; }
+<div class="container py-5" style="max-width:480px">
+    <h1 class="h3 mb-3">تسجيل دخول مدير المنصة</h1>
+    @if (TempData["SetupSuccess"] is not null) { <div class="alert alert-success">@TempData["SetupSuccess"]</div> }
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <form method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+        <div class="mb-3"><label asp-for="Email" class="form-label">البريد الإلكتروني</label><input asp-for="Email" class="form-control" autocomplete="username" /><span asp-validation-for="Email" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label">كلمة المرور</label><input asp-for="Password" class="form-control" autocomplete="current-password" /><span asp-validation-for="Password" class="text-danger"></span></div>
+        <button type="submit" class="btn btn-primary w-100">دخول</button>
+    </form>
+</div>

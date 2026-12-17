@@ -54,11 +54,11 @@ namespace Demo_DAL.Contexts
                 typeof(AppDbContext).Assembly
             );
 
-            // SQL Server rejects multiple cascade paths (Tenant -> Customer -> Order and Tenant -> Order),
-            // and the design uses status flags instead of hard deletes, so no FK cascades.
-            foreach (var fk in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+            // SQL Server rejects multiple cascade paths (e.g. Tenants -> Orders -> ... and Tenants -> Customers -> Orders).
+            // Localy_DB.sql defines no ON DELETE CASCADE, so use NO ACTION for every foreign key to match it.
+            foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
             {
-                fk.DeleteBehavior = DeleteBehavior.Restrict;
+                foreignKey.DeleteBehavior = DeleteBehavior.NoAction;
             }
         }
     }
