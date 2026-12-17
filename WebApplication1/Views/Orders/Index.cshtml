@@ -1,0 +1,70 @@
+﻿@model IEnumerable<Localy.Mvc.Models.Order>
+@{
+    ViewData["Title"] = "Orders";
+    var selectedStatus = ViewBag.SelectedStatus as string ?? "All";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Orders</h2>
+        </div>
+        <a asp-controller="Products" asp-action="Dashboard" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="mb-3 d-flex flex-wrap gap-2">
+        <a asp-action="Index" asp-route-status="All" class="btn btn-sm @(selectedStatus == "All" ? "btn-dark" : "btn-outline-dark")">All</a>
+        <a asp-action="Index" asp-route-status="Pending" class="btn btn-sm @(selectedStatus == "Pending" ? "btn-dark" : "btn-outline-dark")">Pending</a>
+        <a asp-action="Index" asp-route-status="Confirmed" class="btn btn-sm @(selectedStatus == "Confirmed" ? "btn-dark" : "btn-outline-dark")">Confirmed</a>
+        <a asp-action="Index" asp-route-status="Shipped" class="btn btn-sm @(selectedStatus == "Shipped" ? "btn-dark" : "btn-outline-dark")">Shipped</a>
+        <a asp-action="Index" asp-route-status="Delivered" class="btn btn-sm @(selectedStatus == "Delivered" ? "btn-dark" : "btn-outline-dark")">Delivered</a>
+        <a asp-action="Index" asp-route-status="Cancelled" class="btn btn-sm @(selectedStatus == "Cancelled" ? "btn-dark" : "btn-outline-dark")">Cancelled</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>City</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var order in Model)
+                        {
+                            <tr>
+                                <td>#@order.OrderNumber</td>
+                                <td>@order.CustomerNameSnapshot</td>
+                                <td>@order.CustomerPhoneSnapshot</td>
+                                <td>@order.ShipCity</td>
+                                <td>@(order.Items?.Sum(i => i.Quantity) ?? 0)</td>
+                                <td>@order.GrandTotal</td>
+                                <td>@order.Status</td>
+                                <td>@order.PaymentStatus</td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">لا توجد طلبات مسجلة حاليًا</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

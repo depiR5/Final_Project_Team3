@@ -1,0 +1,98 @@
+﻿@model IEnumerable<Localy.Mvc.Models.Product>
+@{
+    ViewData["Title"] = "Owner Dashboard";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Owner Dashboard</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">All Products</a>
+    <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-dark">Orders</a>
+    <a asp-controller="StoreSettings" asp-action="Index" class="btn btn-outline-info">Store Settings</a>
+    <a asp-controller="Products" asp-action="Create" class="btn btn-primary">+ Add Product</a>
+</div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Total Products</div>
+                    <h3 class="mb-0">@ViewBag.TotalProducts</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Published</div>
+                    <h3 class="mb-0 text-success">@ViewBag.PublishedProducts</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Low Stock (&le; 5)</div>
+                    <h3 class="mb-0 text-warning">@ViewBag.LowStockProducts</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Total Orders</div>
+                    <h3 class="mb-0 text-info">@ViewBag.TotalOrders</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Recent Products</h5>
+            <a asp-action="Index" class="small text-decoration-none">View all</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.SKU</td>
+                                <td>@item.Name</td>
+                                <td>@item.Price @item.Currency</td>
+                                <td>@item.StockQty</td>
+                                <td>@item.Status</td>
+                                <td class="text-end">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">لا توجد منتجات بعد</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

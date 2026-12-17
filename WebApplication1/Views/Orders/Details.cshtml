@@ -1,0 +1,150 @@
+﻿@model Localy.Mvc.Models.Order
+@{
+    ViewData["Title"] = $"Order #{Model.OrderNumber}";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Order #@Model.OrderNumber</h2>
+            <p class="text-muted mb-0">Status: <strong>@Model.Status</strong> | Payment: <strong>@Model.PaymentStatus</strong> (@Model.PaymentMethod)</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to Orders</a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Customer & Shipping</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Name:</strong> @Model.CustomerNameSnapshot</p>
+                    <p class="mb-1"><strong>Phone:</strong> @Model.CustomerPhoneSnapshot</p>
+                    @if (!string.IsNullOrWhiteSpace(Model.CustomerEmailSnapshot))
+                    {
+                        <p class="mb-1"><strong>Email:</strong> @Model.CustomerEmailSnapshot</p>
+                    }
+                    <p class="mb-1"><strong>City / Area:</strong> @Model.ShipCity @(string.IsNullOrWhiteSpace(Model.ShipArea) ? "" : $"- {Model.ShipArea}")</p>
+                    <p class="mb-1"><strong>Address:</strong> @Model.ShipAddressLine</p>
+                    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                    {
+                        <p class="mb-0"><strong>Notes:</strong> @Model.Notes</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Order Summary & Status Update</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Subtotal:</strong> @Model.Subtotal</p>
+                    <p class="mb-1"><strong>Discount:</strong> -@Model.DiscountTotal</p>
+                    <p class="mb-1"><strong>Shipping:</strong> @Model.ShippingTotal</p>
+                    <p class="mb-3"><strong>Grand Total:</strong> <span class="fs-5 fw-bold">@Model.GrandTotal</span></p>
+
+                    <form asp-action="UpdateStatus" method="post" class="row g-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div class="col-md-5">
+                            <select name="newStatus" class="form-select">
+                                <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+                                <option value="Confirmed" selected="@(Model.Status == "Confirmed")">Confirmed</option>
+                                <option value="Shipped" selected="@(Model.Status == "Shipped")">Shipped</option>
+                                <option value="Delivered" selected="@(Model.Status == "Delivered")">Delivered</option>
+                                <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" name="note" class="form-control" placeholder="Note (optional)" />
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary w-100">Update Status</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Order Items</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>Unit Price</th>
+                        <th>Qty</th>
+                        <th>Line Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Items != null && Model.Items.Any())
+                    {
+                        foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@item.ProductNameSnapshot</td>
+                                <td>@item.SKUSnapshot</td>
+                                <td>@item.UnitPrice</td>
+                                <td>@item.Quantity</td>
+                                <td>@item.LineTotal</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">لا توجد عناصر في هذا الطلب</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Status History</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Note</th>
+                        <th>Date (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.History != null && Model.History.Any())
+                    {
+                        foreach (var h in Model.History)
+                        {
+                            <tr>
+                                <td>@(h.FromStatus ?? "-")</td>
+                                <td>@h.ToStatus</td>
+                                <td>@(h.Note ?? "-")</td>
+                                <td>@h.ChangedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">لا يوجد سجل تغييرات بعد</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
