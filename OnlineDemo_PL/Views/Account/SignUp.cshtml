@@ -1,0 +1,65 @@
+@model OwnerSignUpViewModel
+@{
+    ViewData["Title"] = "Create owner account";
+    Layout = "_AuthLayout";
+    string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var entry) ? entry.Errors.FirstOrDefault()?.ErrorMessage : null;
+    var agreeError = Err("AcceptedTerms");
+    var generalError = Err("");
+}
+
+<div class="auth">
+    <aside class="auth-side">
+        <a class="logo on-dark" asp-controller="Home" asp-action="Index" aria-label="Localy home">local <b>y</b></a>
+        <h1>Your store,<br>your way.</h1>
+        <p>Manage products, stock, orders and customers without needing a developer.</p>
+        <ul class="dots">
+            <li>One link for every customer</li>
+            <li>Guest checkout with cash on delivery</li>
+            <li>A clear dashboard for your team</li>
+        </ul>
+        <div class="foot">
+            <span>Already have a store account?</span>
+            <a asp-action="SignIn">Sign in &rarr;</a>
+        </div>
+    </aside>
+    <main class="auth-main">
+        <form class="auth-form" method="post" asp-action="SignUp" novalidate data-auth-form>
+            <a class="btn ghost auth-home-link" asp-controller="Home" asp-action="Index">&larr; Back to home</a>
+            <div>
+                <h2>Create your owner account</h2>
+                <p class="muted small" style="margin-top:4px">Your email is used for sign-in and store notices.</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(generalError))
+            {
+                <div class="notice danger" role="alert">@generalError</div>
+            }
+
+            <div class="form-grid">
+                <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.FullName), Label = "Full name", Placeholder = "Sara Ahmed", Autocomplete = "name", Rule = "name", Value = Model.FullName, Error = Err(nameof(Model.FullName)) })" />
+                <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Phone), Label = "Phone", Type = "tel", Placeholder = "01X XXX XXXX", Autocomplete = "tel", Rule = "phone", Value = Model.Phone, Error = Err(nameof(Model.Phone)) })" />
+                <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Email), Label = "Email", Type = "email", Placeholder = "you@example.com", Autocomplete = "email", Rule = "email", Value = Model.Email, Error = Err(nameof(Model.Email)) })" />
+                <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.ConfirmEmail), Label = "Confirm email", Type = "email", Placeholder = "Enter your email again", Autocomplete = "email", Rule = "confirm-email", Value = Model.ConfirmEmail, Error = Err(nameof(Model.ConfirmEmail)) })" />
+                <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Password), Label = "Password", Type = "password", Placeholder = "At least 8 characters", Autocomplete = "new-password", Rule = "new-password", Error = Err(nameof(Model.Password)), FullWidth = true })" />
+            </div>
+
+            <div>
+                <label class="check@(agreeError != null ? " invalid" : "")">
+                    <input type="checkbox" id="f-AcceptedTerms" name="AcceptedTerms" value="true" data-rule="agree" checked="@(Model.AcceptedTerms ? "checked" : null)" />
+                    I agree to the Terms and Privacy Notice.
+                </label>
+                @if (agreeError != null)
+                {
+                    <p class="err" style="margin-top:6px">@agreeError</p>
+                }
+            </div>
+
+            <button class="btn primary block" type="submit">Open Store</button>
+            <p class="muted small">Next: add your store details and send them for review.</p>
+            <div class="notice">
+                <strong>Shopping at a Localy store is guest-friendly.</strong>
+                <span class="muted small">Customers can order without creating an account.</span>
+            </div>
+        </form>
+    </main>
+</div>

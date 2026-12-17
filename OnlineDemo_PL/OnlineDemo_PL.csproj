@@ -10,4 +10,12 @@
     <ProjectReference Include="..\Demo_BLL\Demo_BLL.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Required by `dotnet ef` when this project is the startup project. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
 </Project>

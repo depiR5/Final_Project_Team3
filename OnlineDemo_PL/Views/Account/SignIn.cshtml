@@ -1,14 +1,33 @@
-@model OnlineDemo_PL.ViewModels.Account.SignInViewModel
-@{ ViewData["Title"] = "Platform Admin Sign In"; }
-<div class="container py-5" style="max-width:480px">
-    <h1 class="h3 mb-3">تسجيل دخول مدير المنصة</h1>
-    @if (TempData["SetupSuccess"] is not null) { <div class="alert alert-success">@TempData["SetupSuccess"]</div> }
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-    <form method="post">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
-        <div class="mb-3"><label asp-for="Email" class="form-label">البريد الإلكتروني</label><input asp-for="Email" class="form-control" autocomplete="username" /><span asp-validation-for="Email" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="Password" class="form-label">كلمة المرور</label><input asp-for="Password" class="form-control" autocomplete="current-password" /><span asp-validation-for="Password" class="text-danger"></span></div>
-        <button type="submit" class="btn btn-primary w-100">دخول</button>
-    </form>
+@model OwnerSignInViewModel
+@{
+    ViewData["Title"] = "Store owner login";
+    Layout = "_AuthLayout";
+    string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var entry) ? entry.Errors.FirstOrDefault()?.ErrorMessage : null;
+    var generalError = Err("");
+}
+
+<div class="auth">
+    <aside class="auth-side">
+        <a class="logo on-dark" asp-controller="Home" asp-action="Index" aria-label="Localy home">local <b>y</b></a>
+        <h1>Your store,<br>your way.</h1>
+        <p>Manage products, stock, orders and customers.</p>
+    </aside>
+    <main class="auth-main">
+        <form class="auth-form" method="post" asp-action="SignIn" novalidate data-auth-form>
+            <a class="btn ghost auth-home-link" asp-controller="Home" asp-action="Index">&larr; Back to home</a>
+            <h2>Store owner login</h2>
+
+            @if (!string.IsNullOrEmpty(generalError))
+            {
+                <div class="notice danger" role="alert">@generalError</div>
+            }
+
+            <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+            <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Email), Label = "Work email", Type = "email", Autocomplete = "username", Rule = "email-required", Value = Model.Email, Error = Err(nameof(Model.Email)) })" />
+            <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Password), Label = "Password", Type = "password", Autocomplete = "current-password", Rule = "password-required", Error = Err(nameof(Model.Password)) })" />
+
+            <button class="btn primary block" type="submit">Sign in to dashboard</button>
+            <a class="link" asp-action="SignUp">Create an owner account</a>
+        </form>
+    </main>
 </div>

@@ -9,7 +9,7 @@ public class ReservedSlugConfiguration : IEntityTypeConfiguration<ReservedSlug>
     public void Configure(EntityTypeBuilder<ReservedSlug> b)
     {
         b.ToTable("ReservedSlugs", "dbo");
-        b.HasKey(x => Slug);
+        b.HasKey(x => x.Slug);
         b.Property(x=>x.Slug).HasMaxLength(63).IsRequired();
         
     }

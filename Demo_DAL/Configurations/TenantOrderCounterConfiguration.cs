@@ -9,7 +9,7 @@ public class TenantOrderCounterConfiguration : IEntityTypeConfiguration<TenantOr
     public void Configure(EntityTypeBuilder<TenantOrderCounter> b)
     {
         b.ToTable("TenantOrderCounters", "dbo");
-        b.HasKey(x => TenantId);
+        b.HasKey(x => x.TenantId);
         b.Property(x=>x.LastOrderNumber).HasDefaultValue(0);
         b.HasOne<Tenant>().WithOne().HasForeignKey<TenantOrderCounter>(x=>x.TenantId);
     }

@@ -1,0 +1,59 @@
+@using System.Globalization
+@model OrdersPageDto
+@{
+    ViewData["Title"] = "Orders";
+    Layout = "_OwnerLayout";
+    int CountOf(string key) => Model.StatusCounts.TryGetValue(key, out var n) ? n : 0;
+}
+
+<div class="page-head">
+    <div><span class="chip">Sales</span><h1 style="margin-top:10px">Orders</h1>
+    <p>Track customer orders and see what needs attention next.</p></div>
+    <a class="btn" asp-controller="Dashboard" asp-action="Customers">View customers</a>
+</div>
+
+<div class="stats dashboard-stats" style="margin-bottom:16px">
+    @foreach (var status in new[] { "Pending", "Processing", "Shipped", "Delivered" })
+    {
+        <div class="stat sm"><div class="label">@status</div><div class="value">@CountOf(status)</div></div>
+    }
+</div>
+@if (CountOf("Pending") > 0)
+{
+    <div class="notice amber action-notice" role="status"><strong>@CountOf("Pending") order@(CountOf("Pending") == 1 ? "" : "s") need attention</strong><span>Start with pending orders below and keep customers updated.</span></div>
+}
+
+@if (Model.Orders.Count == 0)
+{
+    <section class="card">
+        <partial name="_EmptyState" model="@(new EmptyStateViewModel {
+            Icon = "receipt",
+            Title = "No orders yet",
+            Message = "When customers place orders they will show up here, so you can follow each one from pending to delivered." })" />
+    </section>
+}
+else
+{
+    <section class="card flush">
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Placed</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var o in Model.Orders)
+                {
+                    <tr>
+                        <td><strong>#@o.OrderNumber</strong></td>
+                        <td>@o.CustomerName</td>
+                        <td class="num nowrap">EGP @o.GrandTotal.ToString("N2", CultureInfo.InvariantCulture)</td>
+                        <td><span class="pill @o.PaymentStatus.ToLowerInvariant()">@o.PaymentStatus</span></td>
+                        <td><span class="pill @o.Status.ToLowerInvariant()">@o.Status</span></td>
+                        <td class="nowrap">@o.CreatedAtUtc.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

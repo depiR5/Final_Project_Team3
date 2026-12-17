@@ -1,0 +1,66 @@
+@{
+    var store = ViewData["Store"] as OwnerStoreDto;
+    var onboarding = ViewData["Onboarding"] is true;
+    var active = ViewData["Active"] as string;
+    var submitted = store != null && store.ReviewStatus != StoreReviewStatus.Draft;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Localy</title>
+    <script>try { if (localStorage.getItem('localy-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { }</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/owner-auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/owner-dashboard.css" asp-append-version="true" />
+</head>
+<body>
+<div class="page">
+    <header class="app-top">
+        <a class="logo" asp-controller="Home" asp-action="Index" aria-label="Localy home">local <b>y</b></a>
+        <span class="chip">Brand space</span>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">☾ <span>Dark mode</span></button>
+        <span class="who">
+            @if (store != null)
+            {
+                if (submitted)
+                {
+                    <a asp-controller="Onboarding" asp-action="Review" title="Application status">
+                        @store.Name <i class="dot-live" style="background:@(store.IsLive ? "var(--forest)" : "var(--amber)")"></i>
+                    </a>
+                }
+                else
+                {
+                    <span>@store.Name <i class="dot-live" style="background:var(--amber)"></i></span>
+                }
+            }
+            <form asp-controller="Account" asp-action="SignOutOwner" method="post">
+                <button type="submit" class="link">Sign out</button>
+            </form>
+        </span>
+    </header>
+    <div class="app-body" style="@(onboarding ? "grid-template-columns:minmax(0,1fr)" : null)">
+        @if (!onboarding && store != null)
+        {
+            <nav class="side" aria-label="Brand space">
+                <a class="external" href="@Url.Action("Index", "StoreFront", new { slug = store.Slug })" target="_blank" rel="noopener">View my store</a>
+                <a asp-controller="OwnerAccount" asp-action="Index" aria-current="@(active == "account" ? "page" : null)">My account</a>
+                <a asp-controller="StoreSettings" asp-action="Index" aria-current="@(active == "store-settings" ? "page" : null)">Store settings</a>
+                <a asp-controller="Dashboard" asp-action="Products" aria-current="@(active == "products" ? "page" : null)">Products</a>
+                <a asp-controller="Dashboard" asp-action="Orders" aria-current="@(active == "orders" ? "page" : null)">Orders</a>
+                <a asp-controller="Dashboard" asp-action="Customers" aria-current="@(active == "customers" ? "page" : null)">Customers</a>
+            </nav>
+        }
+        <main class="main">
+            @RenderBody()
+        </main>
+    </div>
+</div>
+<script src="~/js/owner-auth.js" asp-append-version="true"></script>
+<script src="~/js/store-link.js" asp-append-version="true"></script>
+<script src="~/js/theme-toggle.js" asp-append-version="true"></script>
+</body>
+</html>

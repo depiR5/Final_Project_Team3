@@ -1,0 +1,61 @@
+@model OwnerStoreDto
+@{
+    ViewData["Title"] = "Store application";
+    Layout = "_OwnerLayout";
+    ViewData["Onboarding"] = true;
+    var status = Model.ReviewStatus;
+    var heading = status switch
+    {
+        StoreReviewStatus.Approved => "Approved · ready to publish",
+        StoreReviewStatus.NeedsInfo => "The review team needs more information",
+        StoreReviewStatus.Rejected => "Application not approved",
+        _ => "Your store is under review"
+    };
+    var lead = status switch
+    {
+        StoreReviewStatus.Approved => "Your store is approved. Publish it when your catalogue is ready.",
+        StoreReviewStatus.NeedsInfo => "Read the reviewer note below and update your application.",
+        StoreReviewStatus.Rejected => "Read the reviewer note below for next steps.",
+        _ => "Your store stays hidden from customers until Localy approves it."
+    };
+    var pillClass = status switch
+    {
+        StoreReviewStatus.Approved => "success",
+        StoreReviewStatus.Rejected => "suspended",
+        _ => "pending"
+    };
+    var nextStep = status switch
+    {
+        StoreReviewStatus.Approved => "Your next step: add products, then publish your store.",
+        StoreReviewStatus.NeedsInfo => "Your next step: review the note and update the requested details.",
+        StoreReviewStatus.Rejected => "Your next step: read the review note to understand the decision.",
+        _ => "Your next step: prepare your catalogue while the review team checks your store."
+    };
+}
+
+<div class="page-head">
+    <span class="chip">Store application</span>
+    <h1 style="margin-top:12px">@heading</h1>
+    <p>@lead</p>
+</div>
+<partial name="_Stepper" model="@(3)" />
+
+<section class="card review-card">
+    <div class="review-identity">
+        @if (!string.IsNullOrEmpty(Model.LogoUrl)) { <img src="@Model.LogoUrl" alt="@Model.Name logo" /> }
+        else { <span class="review-avatar" aria-hidden="true">@StoreTheme.Initials(Model.Name)</span> }
+        <div><span class="muted small">Store</span><strong>@Model.Name</strong></div>
+        <span class="pill @pillClass">@status</span>
+    </div>
+    <div class="review-content">
+      <div class="notice @(status == StoreReviewStatus.NeedsInfo || status == StoreReviewStatus.Rejected ? "amber" : "mint") review-next"><strong>@nextStep</strong>
+      <span>@(string.IsNullOrWhiteSpace(Model.ReviewNote) ? "The review team will update this page when they decide." : Model.ReviewNote)</span></div>
+      <div class="row">
+        <a class="btn primary" asp-controller="OwnerAccount" asp-action="Index">Go to my account</a>
+        @if (status == StoreReviewStatus.NeedsInfo)
+        {
+            <a class="btn" asp-controller="StoreSettings" asp-action="Index">Update store details</a>
+        }
+      </div>
+    </div>
+</section>
