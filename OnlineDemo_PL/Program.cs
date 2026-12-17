@@ -21,6 +21,7 @@ namespace OnlineDemo_PL
             builder.Services.AddDbContext<Demo_DAL.Contexts.AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            // Also registers IPasswordHasher<User>, used by owner accounts and Platform Admin sign-in.
             builder.Services.AddBusinessLogic();
 
             builder.Services

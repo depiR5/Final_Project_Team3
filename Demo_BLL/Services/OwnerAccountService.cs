@@ -118,7 +118,8 @@ namespace Demo_BLL.Services
             }
 
             var verification = _hasher.VerifyHashedPassword(user, user.PasswordHash, password);
-            if (verification == PasswordVerificationResult.Failed)
+            // Platform Admin accounts must authenticate only through the dedicated admin sign-in flow.
+            if (verification == PasswordVerificationResult.Failed || user.IsPlatformAdmin)
                 return InvalidCredentials();
 
             if (!string.Equals(user.Status, ActiveStatus, StringComparison.Ordinal))
