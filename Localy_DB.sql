@@ -159,6 +159,7 @@ CREATE TABLE dbo.ProductImages (
 CREATE TABLE dbo.Customers (
     Id UNIQUEIDENTIFIER NOT NULL DEFAULT NEWSEQUENTIALID() PRIMARY KEY,
     TenantId UNIQUEIDENTIFIER NOT NULL REFERENCES dbo.Tenants(Id),
+    UserId UNIQUEIDENTIFIER NULL REFERENCES dbo.Users(Id),
     FullName NVARCHAR(150) NOT NULL,
     Email NVARCHAR(256) NULL,
     Phone NVARCHAR(30) NOT NULL,
@@ -171,6 +172,8 @@ CREATE TABLE dbo.Addresses (
     Id UNIQUEIDENTIFIER NOT NULL DEFAULT NEWSEQUENTIALID() PRIMARY KEY,
     TenantId UNIQUEIDENTIFIER NOT NULL,
     CustomerId UNIQUEIDENTIFIER NOT NULL,
+    Label NVARCHAR(50) NULL,
+    IsDefault BIT NOT NULL DEFAULT 0,
     City NVARCHAR(100) NOT NULL,
     Area NVARCHAR(100) NULL,
     AddressLine NVARCHAR(300) NOT NULL,
@@ -324,6 +327,8 @@ CREATE INDEX IX_OrderItems_Order ON dbo.OrderItems (TenantId, OrderId);
 CREATE INDEX IX_ProductImages_Product ON dbo.ProductImages (TenantId, ProductId, SortOrder);
 CREATE INDEX IX_Memberships_User ON dbo.TenantMemberships (UserId, Status);
 CREATE INDEX IX_Customers_Search ON dbo.Customers (TenantId, FullName);
+CREATE UNIQUE INDEX UX_Customers_Account ON dbo.Customers (TenantId, UserId) WHERE UserId IS NOT NULL;
+CREATE UNIQUE INDEX UX_Addresses_OneDefault ON dbo.Addresses (TenantId, CustomerId) WHERE IsDefault = 1;
 CREATE INDEX IX_Audit_Tenant_Time ON dbo.AuditLogs (TenantId, TimestampUtc DESC);
 CREATE INDEX IX_OSH_Order ON dbo.OrderStatusHistory (TenantId, OrderId, ChangedAtUtc);
 GO

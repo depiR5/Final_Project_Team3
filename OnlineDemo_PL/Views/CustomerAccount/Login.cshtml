@@ -1,0 +1,43 @@
+@model CustomerLoginViewModel
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    var slug = (string)ViewData["Slug"]!;
+}
+
+<div class="row justify-content-center" dir="rtl">
+    <div class="col-md-7 col-lg-5">
+        <h2 class="mb-1">تسجيل الدخول</h2>
+        <p class="text-muted">@ViewData["StoreName"]</p>
+
+        <form method="post" asp-controller="CustomerAccount" asp-action="Login" asp-route-slug="@slug">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" dir="ltr" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" dir="ltr" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">دخول</button>
+        </form>
+
+        <p class="mt-3 text-center">
+            ملكش حساب؟
+            <a asp-controller="CustomerAccount" asp-action="Register" asp-route-slug="@slug">إنشاء حساب جديد</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
