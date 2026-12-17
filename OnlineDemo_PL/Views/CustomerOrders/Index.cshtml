@@ -1,0 +1,70 @@
+@using Demo_BLL.DTOs.Common
+@using Demo_BLL.DTOs.Customers
+@model PagedResult<OrderSummaryDto>
+@{
+    ViewData["Title"] = "طلباتي";
+    var slug = (string)ViewData["Slug"]!;
+    var currency = (string)ViewData["Currency"]!;
+}
+
+<div class="row justify-content-center" dir="rtl">
+    <div class="col-md-9 col-lg-7">
+        <h2 class="mb-1">طلباتي</h2>
+        <p class="text-muted">@ViewData["StoreName"]</p>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="alert alert-info">مفيش طلبات لسه في المتجر ده.</div>
+        }
+        else
+        {
+            foreach (var o in Model.Items)
+            {
+                <div class="card mb-3">
+                    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h5 class="mb-1">
+                                طلب رقم #@o.OrderNumber
+                                <span class="badge @OrderDisplay.StatusBadge(o.Status) me-2">@OrderDisplay.StatusLabel(o.Status)</span>
+                            </h5>
+                            <div class="text-muted small">
+                                @OrderDisplay.LocalTime(o.CreatedAtUtc) · @o.ItemsCount منتج
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold mb-1" dir="ltr">@OrderDisplay.Money(o.GrandTotal, currency)</div>
+                            <a class="btn btn-outline-primary btn-sm" asp-controller="CustomerOrders" asp-action="Details" asp-route-slug="@slug" asp-route-id="@o.Id">التفاصيل</a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="d-flex justify-content-between align-items-center mt-3">
+                    @if (Model.Page > 1)
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="CustomerOrders" asp-action="Index" asp-route-slug="@slug" asp-route-page="@(Model.Page - 1)">السابق</a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                    <span class="text-muted small">صفحة @Model.Page من @Model.TotalPages</span>
+                    @if (Model.Page < Model.TotalPages)
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="CustomerOrders" asp-action="Index" asp-route-slug="@slug" asp-route-page="@(Model.Page + 1)">التالي</a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                </nav>
+            }
+        }
+
+        <p class="mt-3 text-center">
+            <a asp-controller="CustomerProfile" asp-action="Profile" asp-route-slug="@slug">رجوع لحسابي</a>
+        </p>
+    </div>
+</div>

@@ -21,6 +21,9 @@ public static class DependencyInjection
         // Customer area (Ahmed)
         services.AddScoped<ICustomerAuthService, CustomerAuthService>();
         services.AddScoped<ICustomerProfileService, CustomerProfileService>();
+        services.AddScoped<ICustomerAddressService, CustomerAddressService>();
+        services.AddScoped<ICheckoutCustomerService, CheckoutCustomerService>();
+        services.AddScoped<ICustomerOrdersService, CustomerOrdersService>();
 
         // Owner area
 
