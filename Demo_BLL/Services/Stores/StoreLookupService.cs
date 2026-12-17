@@ -28,10 +28,14 @@ internal sealed class StoreLookupService : IStoreLookupService
                 AllowGuest = _db.StoreSettings
                     .Where(s => s.TenantId == t.Id)
                     .Select(s => s.AllowGuestCheckout)
+                    .FirstOrDefault(),
+                Currency = _db.StoreSettings
+                    .Where(s => s.TenantId == t.Id)
+                    .Select(s => s.Currency)
                     .FirstOrDefault()
             })
             .FirstOrDefaultAsync(ct);
 
-        return store is null ? null : new StoreInfo(store.Id, store.Slug, store.Name, store.AllowGuest);
+        return store is null ? null : new StoreInfo(store.Id, store.Slug, store.Name, store.AllowGuest, store.Currency ?? "EGP");
     }
 }

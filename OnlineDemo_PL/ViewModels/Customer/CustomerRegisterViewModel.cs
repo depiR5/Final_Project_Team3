@@ -31,4 +31,6 @@ public class CustomerRegisterViewModel
     [DataType(DataType.Password)]
     [Display(Name = "تأكيد كلمة المرور")]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    public string? ReturnUrl { get; set; }
 }
