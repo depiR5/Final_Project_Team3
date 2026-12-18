@@ -83,13 +83,11 @@ public class CartController : StorefrontControllerBase
 
         await Carts.AcknowledgePricesAsync(store.Id, owner);
 
-        // TODO (طلعت): لما صفحة الـ Checkout تجهز، بدّل السطر ده بـ:
-        //   return RedirectToAction("Index", "Checkout", new { slug });
-        // والـ CheckoutController ينادي Carts.GetCheckoutHandoffAsync(store.Id, owner)
+        
         return RedirectToAction(nameof(Handoff), new { slug });
     }
 
-    // صفحة مؤقتة بتعرض اللي هيتسلم لطلعت (عشان الاتفاق على الشكل). تتشال لما الـ Checkout الحقيقي يتعمل.
+    
     public async Task<IActionResult> Handoff(string slug)
     {
         var store = await LoadStoreAsync(slug);
