@@ -1,10 +1,9 @@
 using System.Threading.RateLimiting;
 using Demo_BLL;
-<<<<<<< HEAD
+
 using OnlineDemo_PL.Routing;
 using OnlineDemo_PL.Services;
-=======
->>>>>>> origin/main
+
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,17 +17,17 @@ namespace OnlineDemo_PL
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-<<<<<<< HEAD
-            builder.Services.AddControllersWithViews();
+
+            
             // قيد الـ slug: يمنع إن /Home أو /css وغيرهم يتفسّروا كأنهم متاجر
             builder.Services.Configure<RouteOptions>(o => o.ConstraintMap["storeSlug"] = typeof(StoreSlugRouteConstraint));
-=======
+
             builder.Services.AddControllersWithViews(options =>
             {
                 // CSRF protection for every unsafe request (POST/PUT/DELETE) by default.
                 options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
             });
->>>>>>> origin/main
+
             builder.Services.AddDbContext<Demo_DAL.Contexts.AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
