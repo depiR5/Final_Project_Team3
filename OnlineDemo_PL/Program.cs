@@ -34,6 +34,9 @@ namespace OnlineDemo_PL
             // Also registers IPasswordHasher<User>, used by owner accounts and Platform Admin sign-in.
             builder.Services.AddBusinessLogic();
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentCustomerService, CurrentCustomerService>();
+
             builder.Services
                 .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
