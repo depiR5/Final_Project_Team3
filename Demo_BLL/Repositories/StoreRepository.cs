@@ -103,7 +103,9 @@ namespace Demo_BLL.Repositories
                 join c in _db.Categories on p.CategoryId equals (Guid?)c.Id into categories
                 from c in categories.DefaultIfEmpty()
                 orderby p.CreatedAtUtc descending
-                select new ProductRowDto(p.Name, p.SKU, c != null ? c.Name : null, p.Price, p.Currency, p.StockQty, p.Status);
+                select new ProductRowDto( p.Id, p.Name, p.SKU, c != null ? c.Name : null, p.Price, p.Currency, p.StockQty, p.Status);
+
+
 
             return await query.Take(MaxRows).ToListAsync(cancellationToken);
         }
@@ -114,7 +116,8 @@ namespace Demo_BLL.Repositories
                 .Where(o => o.TenantId == tenantId)
                 .OrderByDescending(o => o.CreatedAtUtc)
                 .Take(MaxRows)
-                .Select(o => new OrderRowDto(o.OrderNumber, o.CustomerNameSnapshot, o.GrandTotal, o.PaymentStatus, o.Status, o.CreatedAtUtc))
+                .Select(o => new OrderRowDto( o.Id, o.OrderNumber, o.CustomerNameSnapshot, o.GrandTotal, o.PaymentStatus, o.Status, o.CreatedAtUtc))
+
                 .ToListAsync(cancellationToken);
 
             var counts = await _db.Orders.AsNoTracking()
@@ -141,5 +144,73 @@ namespace Demo_BLL.Repositories
                     _db.Orders.Where(o => o.TenantId == tenantId && o.CustomerId == c.Id).Max(o => (DateTime?)o.CreatedAtUtc)))
                 .ToListAsync(cancellationToken);
         }
+
+        public Task<Product?> GetProductByIdAsync(Guid tenantId, Guid productId, CancellationToken cancellationToken = default)
+    => _db.Products.FirstOrDefaultAsync(p => p.Id == productId && p.TenantId == tenantId, cancellationToken);
+
+        public Task<bool> ProductSkuExistsAsync(Guid tenantId, string sku, Guid? exceptProductId, CancellationToken cancellationToken = default)
+            => _db.Products.AnyAsync(
+                p => p.TenantId == tenantId
+                     && p.SKU == sku
+                     && (exceptProductId == null || p.Id != exceptProductId),
+                cancellationToken);
+
+        public Task<bool> ProductSlugExistsAsync(Guid tenantId, string slug, Guid? exceptProductId, CancellationToken cancellationToken = default)
+            => _db.Products.AnyAsync(
+                p => p.TenantId == tenantId
+                     && p.Slug == slug
+                     && (exceptProductId == null || p.Id != exceptProductId),
+                cancellationToken);
+
+        public Task AddProductAsync(Product product, CancellationToken cancellationToken = default)
+        {
+            _db.Products.Add(product);
+            return Task.CompletedTask;
+        }
+
+        public Task RemoveProductAsync(Product product, CancellationToken cancellationToken = default)
+        {
+            _db.Products.Remove(product);
+            return Task.CompletedTask;
+        }
+
+
+        public Task<Order?> GetOrderByIdAsync(Guid tenantId, Guid orderId, CancellationToken cancellationToken = default)
+    => _db.Orders.FirstOrDefaultAsync(o => o.Id == orderId && o.TenantId == tenantId, cancellationToken);
+
+        public async Task<IReadOnlyList<OrderItemDto>> ListOrderItemsAsync(Guid tenantId, Guid orderId, CancellationToken cancellationToken = default)
+            => await _db.OrderItems.AsNoTracking()
+                .Where(i => i.TenantId == tenantId && i.OrderId == orderId)
+                .Select(i => new OrderItemDto(
+                    i.Id,
+                    i.ProductId,
+                    i.ProductNameSnapshot,
+                    i.SKUSnapshot,
+                    i.UnitPrice,
+                    i.Quantity,
+                    i.LineTotal))
+                .ToListAsync(cancellationToken);
+
+        public async Task<IReadOnlyList<OrderStatusHistoryDto>> ListOrderStatusHistoryAsync(Guid tenantId, Guid orderId, CancellationToken cancellationToken = default)
+            => await _db.OrderStatusHistory.AsNoTracking()
+                .Where(h => h.TenantId == tenantId && h.OrderId == orderId)
+                .OrderByDescending(h => h.ChangedAtUtc)
+                .ThenByDescending(h => h.Id)
+                .Select(h => new OrderStatusHistoryDto(
+                    h.Id,
+                    h.FromStatus,
+                    h.ToStatus,
+                    h.ChangedByUserId,
+                    h.ChangedAtUtc,
+                    h.Note))
+                .ToListAsync(cancellationToken);
+
+        public Task AddOrderStatusHistoryAsync(OrderStatusHistory history, CancellationToken cancellationToken = default)
+        {
+            _db.OrderStatusHistory.Add(history);
+            return Task.CompletedTask;
+        }
+
+
     }
 }

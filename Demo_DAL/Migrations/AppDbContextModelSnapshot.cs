@@ -1064,7 +1064,6 @@ namespace Demo_DAL.Migrations
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
-
                 });
 
             modelBuilder.Entity("Demo_DAL.Models.Discount", b =>

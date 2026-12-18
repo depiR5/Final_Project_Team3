@@ -25,11 +25,36 @@ namespace Demo_BLL.Interfaces
         Task AddSettingAsync(StoreSetting setting, CancellationToken cancellationToken = default);
 
         Task SaveChangesAsync(CancellationToken cancellationToken = default);
-
+        
         Task<IReadOnlyList<ProductRowDto>> ListProductsAsync(Guid tenantId, CancellationToken cancellationToken = default);
 
         Task<OrdersPageDto> ListOrdersAsync(Guid tenantId, CancellationToken cancellationToken = default);
 
         Task<IReadOnlyList<CustomerRowDto>> ListCustomersAsync(Guid tenantId, CancellationToken cancellationToken = default);
+
+        Task<Product?> GetProductByIdAsync(Guid tenantId, Guid productId, CancellationToken cancellationToken = default);
+
+
+        Task<bool> ProductSkuExistsAsync(Guid tenantId, string sku, Guid? exceptProductId, CancellationToken cancellationToken = default);
+
+        Task<bool> ProductSlugExistsAsync(Guid tenantId, string slug, Guid? exceptProductId, CancellationToken cancellationToken = default);
+
+
+        Task AddProductAsync(Product product, CancellationToken cancellationToken = default);
+
+
+        Task RemoveProductAsync(Product product, CancellationToken cancellationToken = default);
+
+
+
+        Task<Order?> GetOrderByIdAsync(Guid tenantId, Guid orderId, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<OrderItemDto>> ListOrderItemsAsync(Guid tenantId, Guid orderId, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<OrderStatusHistoryDto>> ListOrderStatusHistoryAsync(Guid tenantId, Guid orderId, CancellationToken cancellationToken = default);
+        Task AddOrderStatusHistoryAsync(OrderStatusHistory history, CancellationToken cancellationToken = default);
+
+
+        
+
+
     }
 }

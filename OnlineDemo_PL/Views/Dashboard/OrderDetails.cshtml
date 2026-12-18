@@ -1,0 +1,117 @@
+﻿@using System.Globalization
+@using Demo_BLL.DTOs
+
+@model OrderDetailsDto
+@{
+    ViewData["Title"] = $"Order #{Model.OrderNumber}";
+    Layout = "_OwnerLayout";
+    var toastSuccess = TempData["ToastSuccess"] as string;
+    var toastError = TempData["ToastError"] as string;
+    var statuses = new[] { "Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled", "Refunded" };
+}
+
+<div class="page-head">
+    <div>
+        <span class="chip">Orders</span>
+        <h1 style="margin-top:10px">Order #@Model.OrderNumber</h1>
+        <p>Created @Model.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) · <span class="pill @Model.Status.ToLowerInvariant()">@Model.Status</span></p>
+    </div>
+    <a class="btn btn-outline" asp-controller="Dashboard" asp-action="Orders">Back to orders</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(toastSuccess))
+{
+    <div class="alert alert-success" role="alert" style="margin-bottom:14px">@toastSuccess</div>
+}
+@if (!string.IsNullOrWhiteSpace(toastError))
+{
+    <div class="alert alert-danger" role="alert" style="margin-bottom:14px">@toastError</div>
+}
+
+<div class="stats dashboard-stats" style="margin-bottom:16px">
+    <div class="stat"><div class="label">Subtotal</div><div class="value">@Model.Subtotal.ToString("N2", CultureInfo.InvariantCulture)</div></div>
+    <div class="stat"><div class="label">Discount</div><div class="value">-@Model.DiscountTotal.ToString("N2", CultureInfo.InvariantCulture)</div></div>
+    <div class="stat"><div class="label">Shipping</div><div class="value">@Model.ShippingTotal.ToString("N2", CultureInfo.InvariantCulture)</div></div>
+    <div class="stat"><div class="label">Grand total</div><div class="value">@Model.GrandTotal.ToString("N2", CultureInfo.InvariantCulture)</div></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+    <h3>Update order status</h3>
+    <form asp-controller="Dashboard" asp-action="UpdateOrderStatus" method="post" class="d-flex flex-wrap gap-2 align-items-end">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="OrderId" value="@Model.Id" />
+        <div>
+            <label class="form-label">Status</label>
+            <select name="Status" class="form-select">
+                @foreach (var s in statuses)
+                {
+                    <option value="@s" selected="@(string.Equals(s, Model.Status, StringComparison.OrdinalIgnoreCase))">@s</option>
+                }
+            </select>
+        </div>
+        <div style="min-width:240px">
+            <label class="form-label">Note (optional)</label>
+            <input type="text" name="Note" class="form-control" placeholder="Reason or tracking note..." />
+        </div>
+        <button type="submit" class="btn">Save status</button>
+    </form>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+    <h3>Customer &amp; shipping</h3>
+    <p><strong>Name:</strong> @Model.CustomerNameSnapshot</p>
+    <p><strong>Phone:</strong> @Model.CustomerPhoneSnapshot</p>
+    @if (!string.IsNullOrWhiteSpace(Model.CustomerEmailSnapshot))
+    {
+        <p><strong>Email:</strong> @Model.CustomerEmailSnapshot</p>
+    }
+    <p><strong>Address:</strong> @Model.ShipCity@(string.IsNullOrWhiteSpace(Model.ShipArea) ? "" : $", {Model.ShipArea}") — @Model.ShipAddressLine</p>
+    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+    {
+        <p><strong>Notes:</strong> @Model.Notes</p>
+    }
+</div>
+
+<section class="card flush" style="margin-bottom:16px">
+    <div style="padding:16px 16px 0"><h3>Order items</h3></div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Item / SKU</th><th>Unit price</th><th>Qty</th><th>Line total</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td><strong>@item.ProductNameSnapshot</strong><br /><span class="muted tiny">@item.SkuSnapshot</span></td>
+                    <td class="num nowrap">@item.UnitPrice.ToString("N2", CultureInfo.InvariantCulture)</td>
+                    <td class="num">@item.Quantity</td>
+                    <td class="num nowrap">@item.LineTotal.ToString("N2", CultureInfo.InvariantCulture)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card flush">
+    <div style="padding:16px 16px 0"><h3>Status history</h3></div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>From</th><th>To</th><th>Note</th><th>Date (UTC)</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var h in Model.History)
+            {
+                <tr>
+                    <td>@(h.FromStatus ?? "—")</td>
+                    <td><span class="pill @h.ToStatus.ToLowerInvariant()">@h.ToStatus</span></td>
+                    <td>@(h.Note ?? "—")</td>
+                    <td class="nowrap">@h.ChangedAtUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

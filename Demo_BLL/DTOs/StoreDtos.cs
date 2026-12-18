@@ -56,9 +56,68 @@ public class OwnerStoreDto
     public bool IsLive => IsPublished && Status == "Active";
 }
 
-public record ProductRowDto(string Name, string Sku, string? CategoryName, decimal Price, string Currency, int StockQty, string Status);
+public record ProductRowDto(
+    Guid Id,
+    string Name,
+    string Sku,
+    string? CategoryName,
+    decimal Price,
+    string Currency,
+    int StockQty,
+    string Status);
 
-public record OrderRowDto(int OrderNumber, string CustomerName, decimal GrandTotal, string PaymentStatus, string Status, DateTime CreatedAtUtc);
+public record OrderRowDto(
+    Guid Id,
+    int OrderNumber,
+    string CustomerName,
+    decimal GrandTotal,
+    string PaymentStatus,
+    string Status,
+    DateTime CreatedAtUtc);
+
+public record OrderItemDto(
+    Guid Id,
+    Guid? ProductId,
+    string ProductNameSnapshot,
+    string SkuSnapshot,
+    decimal UnitPrice,
+    int Quantity,
+    decimal LineTotal);
+
+public record OrderStatusHistoryDto(
+    long Id,
+    string? FromStatus,
+    string ToStatus,
+    Guid? ChangedByUserId,
+    DateTime ChangedAtUtc,
+    string? Note);
+
+public record OrderDetailsDto(
+    Guid Id,
+    int OrderNumber,
+    string Status,
+    string PaymentMethod,
+    string PaymentStatus,
+    decimal Subtotal,
+    decimal DiscountTotal,
+    decimal ShippingTotal,
+    decimal GrandTotal,
+    string CustomerNameSnapshot,
+    string CustomerPhoneSnapshot,
+    string? CustomerEmailSnapshot,
+    string ShipCity,
+    string? ShipArea,
+    string ShipAddressLine,
+    string? Notes,
+    DateTime CreatedAtUtc,
+    DateTime? UpdatedAtUtc,
+    IReadOnlyList<OrderItemDto> Items,
+    IReadOnlyList<OrderStatusHistoryDto> History);
+
+public record UpdateOrderStatusRequest(
+    Guid OrderId,
+    string? Status,
+    string? Note);
 
 public class OrdersPageDto
 {

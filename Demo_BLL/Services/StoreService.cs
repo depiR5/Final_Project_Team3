@@ -219,6 +219,98 @@ namespace Demo_BLL.Services
             return OperationResult.Ok();
         }
 
+
+
+        private static readonly HashSet<string> AllowedOrderStatuses = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Pending",
+            "Confirmed",
+            "Processing",
+            "Shipped",
+            "Delivered",
+            "Cancelled",
+            "Refunded"
+        };
+
+        public async Task<OrderDetailsDto?> GetOrderDetailsAsync(Guid userId, Guid orderId, CancellationToken cancellationToken = default)
+        {
+            var tenant = await _stores.GetOwnedTenantAsync(userId, cancellationToken);
+            if (tenant is null)
+                return null;
+
+            var order = await _stores.GetOrderByIdAsync(tenant.Id, orderId, cancellationToken);
+            if (order is null)
+                return null;
+
+            var items = await _stores.ListOrderItemsAsync(tenant.Id, order.Id, cancellationToken);
+            var history = await _stores.ListOrderStatusHistoryAsync(tenant.Id, order.Id, cancellationToken);
+
+            return new OrderDetailsDto(
+                order.Id,
+                order.OrderNumber,
+                order.Status,
+                order.PaymentMethod,
+                order.PaymentStatus,
+                order.Subtotal,
+                order.DiscountTotal,
+                order.ShippingTotal,
+                order.GrandTotal,
+                order.CustomerNameSnapshot,
+                order.CustomerPhoneSnapshot,
+                order.CustomerEmailSnapshot,
+                order.ShipCity,
+                order.ShipArea,
+                order.ShipAddressLine,
+                order.Notes,
+                order.CreatedAtUtc,
+                order.UpdatedAtUtc,
+                items,
+                history);
+        }
+
+        public async Task<OperationResult> UpdateOrderStatusAsync(Guid userId, UpdateOrderStatusRequest request, CancellationToken cancellationToken = default)
+        {
+            var tenant = await _stores.GetOwnedTenantAsync(userId, cancellationToken);
+            if (tenant is null)
+                return OperationResult.Fail(OperationResult.GeneralKey, "Store not found.");
+
+            var newStatus = (request.Status ?? string.Empty).Trim();
+            if (!AllowedOrderStatuses.Contains(newStatus))
+                return OperationResult.Fail("Status", "Choose a valid order status.");
+
+            var order = await _stores.GetOrderByIdAsync(tenant.Id, request.OrderId, cancellationToken);
+            if (order is null)
+                return OperationResult.Fail(OperationResult.GeneralKey, "Order not found.");
+
+            var oldStatus = order.Status;
+            var note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim();
+            var now = DateTime.UtcNow;
+
+            order.Status = newStatus;
+            order.UpdatedAtUtc = now;
+
+            var historyEntry = new OrderStatusHistory
+            {
+                TenantId = tenant.Id,
+                OrderId = order.Id,
+                FromStatus = oldStatus,
+                ToStatus = newStatus,
+                ChangedByUserId = userId,
+                ChangedAtUtc = now,
+                Note = note
+            };
+
+            await _stores.AddOrderStatusHistoryAsync(historyEntry, cancellationToken);
+            await _stores.SaveChangesAsync(cancellationToken);
+
+            return OperationResult.Ok();
+        }
+
+
+
+
+
+
         public async Task<OperationResult> SetPublishedAsync(Guid userId, bool publish, CancellationToken cancellationToken = default)
         {
             var tenant = await _stores.GetOwnedTenantAsync(userId, cancellationToken);
@@ -258,6 +350,157 @@ namespace Demo_BLL.Services
             var tenant = await _stores.GetOwnedTenantAsync(userId, cancellationToken);
             return tenant is null ? Array.Empty<CustomerRowDto>() : await _stores.ListCustomersAsync(tenant.Id, cancellationToken);
         }
+
+
+
+        public async Task<ProductEditDto?> GetProductForEditAsync(Guid userId, Guid productId, CancellationToken cancellationToken = default)
+        {
+            var tenant = await _stores.GetOwnedTenantAsync(userId, cancellationToken);
+            if (tenant is null)
+                return null;
+
+            var product = await _stores.GetProductByIdAsync(tenant.Id, productId, cancellationToken);
+            if (product is null)
+                return null;
+
+            return new ProductEditDto(
+                product.Id,
+                product.Name,
+                product.SKU,
+                product.Slug,
+                product.CategoryId,
+                product.Description,
+                product.Price,
+                product.Currency,
+                product.StockQty,
+                product.Status);
+        }
+
+        public async Task<OperationResult> SaveProductAsync(Guid userId, SaveProductRequest request, CancellationToken cancellationToken = default)
+        {
+            var tenant = await _stores.GetOwnedTenantAsync(userId, cancellationToken);
+            if (tenant is null)
+                return OperationResult.Fail(OperationResult.GeneralKey, "Store not found.");
+
+            var errors = new Dictionary<string, string>();
+            var name = (request.Name ?? string.Empty).Trim();
+            var sku = (request.Sku ?? string.Empty).Trim();
+            var slug = InputRules.NormalizeSlug(string.IsNullOrWhiteSpace(request.Slug) ? name : request.Slug);
+            var currency = string.IsNullOrWhiteSpace(request.Currency) ? "EGP" : request.Currency.Trim().ToUpperInvariant();
+            var status = string.IsNullOrWhiteSpace(request.Status) ? "Active" : request.Status.Trim();
+            var description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
+
+            if (name.Length == 0)
+                errors["Name"] = "Enter a product name";
+            else if (name.Length > 200)
+                errors["Name"] = "Use at most 200 characters";
+
+            if (sku.Length == 0)
+                errors["Sku"] = "Enter a SKU";
+            else if (sku.Length > 64)
+                errors["Sku"] = "Use at most 64 characters";
+
+            if (!InputRules.Slug.IsMatch(slug))
+                errors["Slug"] = LinkRuleMessage;
+
+            if (request.Price < 0)
+                errors["Price"] = "Price cannot be negative";
+
+            if (request.StockQty < 0)
+                errors["StockQty"] = "Stock quantity cannot be negative";
+
+            if (currency.Length is < 3 or > 5)
+                errors["Currency"] = "Invalid currency code";
+
+            if (status is not ("Active" or "Draft" or "OutOfStock" or "Archived"))
+                errors["Status"] = "Choose a valid product status";
+
+            if (errors.Count > 0)
+                return OperationResult.Fail(errors);
+
+            var exceptId = request.Id;
+            if (await _stores.ProductSkuExistsAsync(tenant.Id, sku, exceptId, cancellationToken))
+                return OperationResult.Fail("Sku", "This SKU already exists in your store.");
+
+            if (await _stores.ProductSlugExistsAsync(tenant.Id, slug, exceptId, cancellationToken))
+                return OperationResult.Fail("Slug", "This product link is already taken in your store.");
+
+            var now = DateTime.UtcNow;
+
+            if (request.Id is null || request.Id == Guid.Empty)
+            {
+                var product = new Product
+                {
+                    Id = Guid.NewGuid(),
+                    TenantId = tenant.Id,
+                    CategoryId = request.CategoryId,
+                    SKU = sku,
+                    Name = name,
+                    Slug = slug,
+                    Description = description,
+                    Price = request.Price,
+                    Currency = currency,
+                    StockQty = request.StockQty,
+                    Status = status,
+                    CreatedAtUtc = now
+                };
+
+                await _stores.AddProductAsync(product, cancellationToken);
+            }
+            else
+            {
+                var existing = await _stores.GetProductByIdAsync(tenant.Id, request.Id.Value, cancellationToken);
+                if (existing is null)
+                    return OperationResult.Fail(OperationResult.GeneralKey, "Product not found.");
+
+                existing.CategoryId = request.CategoryId;
+                existing.SKU = sku;
+                existing.Name = name;
+                existing.Slug = slug;
+                existing.Description = description;
+                existing.Price = request.Price;
+                existing.Currency = currency;
+                existing.StockQty = request.StockQty;
+                existing.Status = status;
+                existing.UpdatedAtUtc = now;
+            }
+
+            try
+            {
+                await _stores.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException)
+            {
+                return OperationResult.Fail(OperationResult.GeneralKey, "Could not save product due to a conflicting value.");
+            }
+
+            return OperationResult.Ok();
+        }
+
+        public async Task<OperationResult> DeleteProductAsync(Guid userId, Guid productId, CancellationToken cancellationToken = default)
+        {
+            var tenant = await _stores.GetOwnedTenantAsync(userId, cancellationToken);
+            if (tenant is null)
+                return OperationResult.Fail(OperationResult.GeneralKey, "Store not found.");
+
+            var product = await _stores.GetProductByIdAsync(tenant.Id, productId, cancellationToken);
+            if (product is null)
+                return OperationResult.Fail(OperationResult.GeneralKey, "Product not found.");
+
+            await _stores.RemoveProductAsync(product, cancellationToken);
+
+            try
+            {
+                await _stores.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException)
+            {
+                return OperationResult.Fail(OperationResult.GeneralKey, "This product cannot be deleted because it is linked to existing records.");
+            }
+
+            return OperationResult.Ok();
+        }
+
 
         public async Task<OwnerStoreDto?> GetStoreForViewerAsync(string slug, Guid? viewerUserId, CancellationToken cancellationToken = default)
         {
@@ -373,5 +616,62 @@ namespace Demo_BLL.Services
 
             return StoreOptions.DefaultAccent;
         }
+
+
+        public async Task<OperationResult> UpdateStoreSettingsAsync(
+    Guid userId,
+    UpdateStoreSettingsRequest request,
+    CancellationToken cancellationToken = default)
+        {
+            var tenant = await _stores.GetOwnedTenantAsync(userId, cancellationToken);
+            if (tenant is null)
+                return OperationResult.Fail(OperationResult.GeneralKey, "Store not found.");
+
+            var name = (request.Name ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(name))
+                return OperationResult.Fail("Name", "Store name is required.");
+
+            var slug = (request.Slug ?? string.Empty).Trim().ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(slug))
+                return OperationResult.Fail("Slug", "Store link slug is required.");
+
+            if (await _stores.SlugTakenAsync(slug, tenant.Id, cancellationToken))
+                return OperationResult.Fail("Slug", "This store link is already in use.");
+
+            var now = DateTime.UtcNow;
+            tenant.Name = name;
+            tenant.Slug = slug;
+            tenant.UpdatedAtUtc = now;
+
+            var setting = await _stores.GetSettingAsync(tenant.Id, cancellationToken);
+            var isNew = setting is null;
+            if (setting is null)
+            {
+                setting = new StoreSetting
+                {
+                    TenantId = tenant.Id,
+                    Currency = "EGP",
+                    DefaultLocale = "en-US",
+                    ShippingFlatFee = 0m,
+                    AllowGuestCheckout = true
+                };
+            }
+
+            setting.ContactPhone = string.IsNullOrWhiteSpace(request.ContactPhone) ? null : request.ContactPhone.Trim();
+            setting.ContactEmail = string.IsNullOrWhiteSpace(request.ContactEmail) ? null : request.ContactEmail.Trim();
+            setting.City = string.IsNullOrWhiteSpace(request.City) ? null : request.City.Trim();
+            setting.UpdatedAtUtc = now;
+
+            if (isNew)
+                await _stores.AddSettingAsync(setting, cancellationToken);
+            else
+                await _stores.SaveChangesAsync(cancellationToken);
+
+            return OperationResult.Ok();
+        }
+
+
+
+
     }
 }

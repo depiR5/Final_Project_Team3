@@ -33,5 +33,19 @@ namespace Demo_BLL.Interfaces
         /// one of its owners.
         /// </summary>
         Task<OwnerStoreDto?> GetStoreForViewerAsync(string slug, Guid? viewerUserId, CancellationToken cancellationToken = default);
+
+
+        Task<ProductEditDto?> GetProductForEditAsync(Guid userId, Guid productId, CancellationToken cancellationToken = default);
+        Task<OperationResult> SaveProductAsync(Guid userId, SaveProductRequest request, CancellationToken cancellationToken = default);
+        Task<OperationResult> DeleteProductAsync(Guid userId, Guid productId, CancellationToken cancellationToken = default);
+
+
+        Task<OrderDetailsDto?> GetOrderDetailsAsync(Guid userId, Guid orderId, CancellationToken cancellationToken = default);
+        Task<OperationResult> UpdateOrderStatusAsync(Guid userId, UpdateOrderStatusRequest request, CancellationToken cancellationToken = default);
+
+        Task<OperationResult> UpdateStoreSettingsAsync(
+            Guid userId,
+            UpdateStoreSettingsRequest request,
+            CancellationToken cancellationToken = default);
     }
 }
