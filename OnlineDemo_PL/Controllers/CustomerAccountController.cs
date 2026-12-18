@@ -22,14 +22,14 @@ public class CustomerAccountController : Controller
     }
 
     [HttpGet("register")]
-    public async Task<IActionResult> Register(string slug, CancellationToken ct)
+    public async Task<IActionResult> Register(string slug, string? returnUrl, CancellationToken ct)
     {
         var store = await _stores.GetActiveStoreAsync(slug, ct);
         if (store is null) return NotFound();
-        if (User.Identity?.IsAuthenticated == true) return RedirectToStore(store.Slug);
+        if (User.Identity?.IsAuthenticated == true) return RedirectAfterAuth(store.Slug, returnUrl);
 
         FillStore(store);
-        return View(new CustomerRegisterViewModel());
+        return View(new CustomerRegisterViewModel { ReturnUrl = returnUrl });
     }
 
     [HttpPost("register")]
@@ -54,7 +54,7 @@ public class CustomerAccountController : Controller
         }
 
         await SignInAsync(result, isPersistent: false);
-        return RedirectToStore(store.Slug);
+        return RedirectAfterAuth(store.Slug, model.ReturnUrl);
     }
 
     [HttpGet("login")]

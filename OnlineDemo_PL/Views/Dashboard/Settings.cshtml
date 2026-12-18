@@ -1,0 +1,64 @@
+﻿@model OwnerStoreDto
+@{
+    ViewData["Title"] = "Store settings";
+    Layout = "_OwnerLayout";
+    var toastSuccess = TempData["ToastSuccess"] as string;
+    var toastError = TempData["ToastError"] as string;
+}
+
+<div class="page-head">
+    <div>
+        <span class="chip">Settings</span>
+        <h1 style="margin-top:10px">Store settings</h1>
+        <p>Manage your store name, link slug, and contact details.</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(toastSuccess))
+{
+    <div class="alert alert-success" role="alert">@toastSuccess</div>
+}
+@if (!string.IsNullOrWhiteSpace(toastError))
+{
+    <div class="alert alert-danger" role="alert">@toastError</div>
+}
+
+<section class="card">
+    <form asp-controller="Dashboard" asp-action="Settings" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+
+        <div class="col-md-6">
+            <label class="form-label" for="Name">Store name</label>
+            <input id="Name" name="Name" class="form-control" value="@Model.Name" required />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" for="Slug">Store slug</label>
+            <input id="Slug" name="Slug" class="form-control" value="@Model.Slug" required />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" for="ContactPhone">Contact phone</label>
+            <input id="ContactPhone" name="ContactPhone" class="form-control" value="@Model.ContactPhone" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" for="ContactEmail">Contact email</label>
+            <input id="ContactEmail" name="ContactEmail" type="email" class="form-control" value="@Model.ContactEmail" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" for="City">City</label>
+            <input id="City" name="City" class="form-control" value="@Model.City" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" for="Accent">Accent</label>
+            <input id="Accent" name="Accent" class="form-control" value="@Model.Accent" />
+        </div>
+
+        <div class="col-12">
+            <button type="submit" class="btn">Save settings</button>
+        </div>
+    </form>
+</section>

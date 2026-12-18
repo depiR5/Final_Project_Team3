@@ -1,0 +1,13 @@
+@model int
+@{
+    // The design's three labelled steps. Name + profile both belong to "Store details".
+    var labels = new[] { "Owner account", "Store details", "Admin review" };
+}
+<ol class="stepper" style="list-style:none;padding:0" aria-label="Setup progress">
+    @for (var i = 0; i < labels.Length; i++)
+    {
+        var n = i + 1;
+        var cls = n < Model ? "done" : n == Model ? "current" : "";
+        <li class="step @cls" aria-current="@(n == Model ? "step" : null)"><i>@(n < Model ? "✓" : n.ToString())</i>@labels[i]</li>
+    }
+</ol>

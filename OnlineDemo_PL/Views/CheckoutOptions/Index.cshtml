@@ -1,0 +1,37 @@
+@model CheckoutOptionsViewModel
+@{
+    ViewData["Title"] = "إتمام الطلب";
+}
+
+<div class="row justify-content-center" dir="rtl">
+    <div class="col-md-8 col-lg-6">
+        <h2 class="mb-1">إتمام الطلب</h2>
+        <p class="text-muted">@Model.StoreName</p>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">عندك حساب؟</h5>
+                <p class="card-text">سجّل دخول وبياناتك وعناوينك المحفوظة هتتملي لوحدها، وهتقدر تتابع طلباتك.</p>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-primary" asp-controller="CustomerAccount" asp-action="Login" asp-route-slug="@Model.Slug" asp-route-returnUrl="@Model.ReturnUrl">تسجيل الدخول</a>
+                    <a class="btn btn-outline-primary" asp-controller="CustomerAccount" asp-action="Register" asp-route-slug="@Model.Slug" asp-route-returnUrl="@Model.ReturnUrl">إنشاء حساب</a>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.AllowGuest)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">كمّل كضيف</h5>
+                    <p class="card-text">من غير حساب. هتكتب بياناتك وعنوانك في الخطوة الجاية.</p>
+                    <a class="btn btn-outline-secondary" href="@Model.ReturnUrl">كمّل كضيف</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info mb-0">المتجر ده بيقبل الطلبات من الحسابات المسجّلة بس.</div>
+        }
+    </div>
+</div>

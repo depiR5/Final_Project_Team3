@@ -1,0 +1,89 @@
+@using Demo_BLL.DTOs.Customers
+@model OrderDetailsDto
+@{
+    ViewData["Title"] = $"طلب رقم #{Model.OrderNumber}";
+    var slug = (string)ViewData["Slug"]!;
+    var currency = (string)ViewData["Currency"]!;
+}
+
+<div class="row justify-content-center" dir="rtl">
+    <div class="col-md-9 col-lg-7">
+        <h2 class="mb-1">
+            طلب رقم #@Model.OrderNumber
+            <span class="badge @OrderDisplay.StatusBadge(Model.Status) me-2">@OrderDisplay.StatusLabel(Model.Status)</span>
+        </h2>
+        <p class="text-muted">@ViewData["StoreName"] · @OrderDisplay.LocalTime(Model.CreatedAtUtc)</p>
+
+        <div class="card mb-3">
+            <div class="card-header">المنتجات</div>
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th class="text-center">الكمية</th>
+                            <th class="text-end">السعر</th>
+                            <th class="text-end">الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in Model.Items)
+                        {
+                            <tr>
+                                <td>@i.ProductName<div class="text-muted small" dir="ltr">@i.Sku</div></td>
+                                <td class="text-center">@i.Quantity</td>
+                                <td class="text-end" dir="ltr">@OrderDisplay.Money(i.UnitPrice, currency)</td>
+                                <td class="text-end" dir="ltr">@OrderDisplay.Money(i.LineTotal, currency)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-body border-top">
+                <div class="d-flex justify-content-between"><span>المجموع الفرعي</span><span dir="ltr">@OrderDisplay.Money(Model.Subtotal, currency)</span></div>
+                @if (Model.DiscountTotal > 0)
+                {
+                    <div class="d-flex justify-content-between text-success"><span>الخصم</span><span dir="ltr">-@OrderDisplay.Money(Model.DiscountTotal, currency)</span></div>
+                }
+                <div class="d-flex justify-content-between"><span>الشحن</span><span dir="ltr">@OrderDisplay.Money(Model.ShippingTotal, currency)</span></div>
+                <div class="d-flex justify-content-between fw-bold fs-5 mt-2"><span>الإجمالي</span><span dir="ltr">@OrderDisplay.Money(Model.GrandTotal, currency)</span></div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">التوصيل والدفع</div>
+            <div class="card-body">
+                <p class="mb-1"><strong>@Model.CustomerName</strong> · <span dir="ltr">@Model.CustomerPhone</span></p>
+                <p class="mb-1">
+                    @Model.ShipCity@(string.IsNullOrWhiteSpace(Model.ShipArea) ? "" : "، " + Model.ShipArea)<br />
+                    @Model.ShipAddressLine
+                </p>
+                <p class="mb-1 text-muted">@OrderDisplay.PaymentMethodLabel(Model.PaymentMethod) · @OrderDisplay.PaymentStatusLabel(Model.PaymentStatus)</p>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <p class="mb-0"><strong>ملاحظاتك:</strong> @Model.Notes</p>
+                }
+            </div>
+        </div>
+
+        @if (Model.History.Count > 0)
+        {
+            <div class="card mb-3">
+                <div class="card-header">حالة الطلب</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var h in Model.History)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@OrderDisplay.StatusLabel(h.Status)</span>
+                            <span class="text-muted small">@OrderDisplay.LocalTime(h.ChangedAtUtc)</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <p class="mt-3 text-center">
+            <a asp-controller="CustomerOrders" asp-action="Index" asp-route-slug="@slug">رجوع لطلباتي</a>
+        </p>
+    </div>
+</div>

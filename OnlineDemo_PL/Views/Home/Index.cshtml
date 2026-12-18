@@ -1,34 +1,25 @@
-@model HomeViewModel
 @{
-    ViewData["Title"] = "Discover stores";
+    ViewData["Title"] = "Localy · Your store, your way";
+    Layout = "_AuthLayout";
 }
-<div class="py-4">
-    <h1 class="display-6">Find your next favorite from local shops</h1>
-    <p class="text-muted">Explore independent Egyptian brands and shop directly from the people who make them.</p>
 
-    <form method="get" class="d-flex gap-2 my-3" style="max-width:520px">
-        <input type="search" name="q" value="@Model.Query" class="form-control" placeholder="Search stores or products…" aria-label="Search stores" />
-        <button class="btn btn-success" type="submit">Search</button>
-    </form>
-
-    <h2 class="h5 mt-4">Stores ready to explore <span class="text-muted small">(@Model.Stores.Count open)</span></h2>
-    <div class="row g-3 mt-1">
-        @foreach (var s in Model.Stores)
-        {
-            <div class="col-12 col-md-4">
-                <a class="card h-100 text-decoration-none text-dark" asp-controller="Store" asp-action="Index" asp-route-slug="@s.Slug">
-                    <div class="card-body">
-                        <div class="small text-muted">@s.Slug</div>
-                        <h3 class="h5 mt-1">@s.Name</h3>
-                        <p class="small text-muted mb-2">@s.Description</p>
-                        <span class="text-success">Explore store →</span>
-                    </div>
-                </a>
-            </div>
-        }
-        @if (!Model.Stores.Any())
-        {
-            <p class="text-muted">No stores match your search.</p>
-        }
-    </div>
+<div class="home-page">
+    <header class="home-nav">
+        <a class="logo" asp-controller="Home" asp-action="Index">local <b>y</b></a>
+        <nav aria-label="Account actions">
+            <a class="btn" asp-controller="Account" asp-action="SignIn">Sign in</a>
+            <a class="btn primary" asp-controller="Account" asp-action="SignUp">Open Store</a>
+        </nav>
+    </header>
+    <main class="home-hero">
+        <span class="chip">Made for local brands</span>
+        <h1>Your store,<br /><span>your way.</span></h1>
+        <p>Bring your products, orders, and customers together in one simple place. Open your store and share one link with everyone.</p>
+        <div class="home-actions">
+            <a class="btn primary" asp-controller="Account" asp-action="SignUp">Open Store</a>
+            <a class="btn" asp-controller="Account" asp-action="SignIn">Sign in</a>
+        </div>
+        <div class="home-points"><span>One link for your customers</span><span>Simple order management</span><span>Built for your team</span></div>
+    </main>
+    <footer class="home-footer"><span>local <b>y</b></span><span>Helping local businesses grow.</span></footer>
 </div>

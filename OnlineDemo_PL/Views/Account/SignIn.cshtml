@@ -1,0 +1,33 @@
+@model OwnerSignInViewModel
+@{
+    ViewData["Title"] = "Store owner login";
+    Layout = "_AuthLayout";
+    string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var entry) ? entry.Errors.FirstOrDefault()?.ErrorMessage : null;
+    var generalError = Err("");
+}
+
+<div class="auth">
+    <aside class="auth-side">
+        <a class="logo on-dark" asp-controller="Home" asp-action="Index" aria-label="Localy home">local <b>y</b></a>
+        <h1>Your store,<br>your way.</h1>
+        <p>Manage products, stock, orders and customers.</p>
+    </aside>
+    <main class="auth-main">
+        <form class="auth-form" method="post" asp-action="SignIn" novalidate data-auth-form>
+            <a class="btn ghost auth-home-link" asp-controller="Home" asp-action="Index">&larr; Back to home</a>
+            <h2>Store owner login</h2>
+
+            @if (!string.IsNullOrEmpty(generalError))
+            {
+                <div class="notice danger" role="alert">@generalError</div>
+            }
+
+            <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+            <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Email), Label = "Work email", Type = "email", Autocomplete = "username", Rule = "email-required", Value = Model.Email, Error = Err(nameof(Model.Email)) })" />
+            <partial name="_AuthField" model="@(new AuthFieldViewModel { Name = nameof(Model.Password), Label = "Password", Type = "password", Autocomplete = "current-password", Rule = "password-required", Error = Err(nameof(Model.Password)) })" />
+
+            <button class="btn primary block" type="submit">Sign in to dashboard</button>
+            <a class="link" asp-action="SignUp">Create an owner account</a>
+        </form>
+    </main>
+</div>

@@ -1,0 +1,59 @@
+@model StoreNameViewModel
+@{
+    ViewData["Title"] = "Name your store";
+    Layout = "_OwnerLayout";
+    ViewData["Onboarding"] = true;
+    var welcome = TempData["Welcome"] as string;
+    var generalError = ViewData.FirstError("");
+    var nameError = ViewData.FirstError(nameof(Model.Name));
+    var slugError = ViewData.FirstError(nameof(Model.Slug));
+}
+
+<div class="page-head">
+    <h1>Name your store</h1>
+    <p>Pick a name and the link customers will share.</p>
+</div>
+<partial name="_Stepper" model="@(2)" />
+
+@if (!string.IsNullOrEmpty(welcome))
+{
+    <div class="notice mint onboarding-notice" role="status">@welcome</div>
+}
+
+<form class="card stack onboarding-card store-name-card" method="post" asp-action="StoreName" novalidate
+      data-auth-form data-store-link data-check-url="@Url.Action("SlugCheck", "Onboarding")">
+    @if (!string.IsNullOrEmpty(generalError))
+    {
+        <div class="notice danger" role="alert">@generalError</div>
+    }
+
+    <div class="name-fields">
+    <div class="field@(nameError != null ? " invalid" : "")">
+        <label for="f-Name">Store name<span class="req">Required</span></label>
+        <input id="f-Name" name="Name" type="text" value="@Model.Name" placeholder="Cairo Leather Co."
+               maxlength="150" data-rule="store-name" data-name-input
+               aria-invalid="@(nameError != null ? "true" : null)" aria-describedby="@(nameError != null ? "f-Name-err" : null)" />
+        @if (nameError != null)
+        {
+            <p class="err" id="f-Name-err">@nameError</p>
+        }
+    </div>
+
+    <div class="field@(slugError != null ? " invalid" : "")">
+        <label for="f-Slug">Store link<span class="req">Required</span></label>
+        <input id="f-Slug" name="Slug" type="text" value="@Model.Slug" maxlength="63" autocomplete="off"
+               autocapitalize="none" spellcheck="false" data-rule="slug" data-slug-input
+               aria-invalid="@(slugError != null ? "true" : null)" aria-describedby="slug-hint" />
+        <p class="hint" id="slug-hint">
+            @Context.Request.Host/s/<b data-slug-preview>@(string.IsNullOrEmpty(Model.Slug) ? "your-store" : Model.Slug)</b> ·
+            <span data-slug-status>Generated from your store name · you can edit it</span>
+        </p>
+        @if (slugError != null)
+        {
+            <p class="err" id="f-Slug-err">@slugError</p>
+        }
+    </div>
+    </div>
+
+    <button class="btn primary onboarding-submit" type="submit">Save and continue</button>
+</form>
