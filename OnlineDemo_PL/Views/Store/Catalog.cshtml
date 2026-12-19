@@ -1,0 +1,85 @@
+@model CatalogViewModel
+@{
+    Layout = "_StoreLayout";
+    var slug = Model.Store.Slug;
+}
+<nav class="crumbs" aria-label="Breadcrumb">
+    <a asp-action="Index" asp-route-slug="@slug">Home</a> / <span>Shop</span>
+</nav>
+<h1 class="page-title">All products</h1>
+
+<div class="catalog">
+    <aside class="filters" aria-label="Filters">
+        <div class="row between"><strong>Filters</strong><a class="link" asp-action="Catalog" asp-route-slug="@slug">Clear all</a></div>
+
+        <div>
+            <h4>Category</h4>
+            <a class="opt @(Model.Category == "All" ? "active" : "")" asp-action="Catalog" asp-route-slug="@slug"
+               asp-route-q="@Model.Query" asp-route-sort="@Model.Sort">
+                <span>All products</span><span>@Model.TotalCount</span>
+            </a>
+            @foreach (var c in Model.Categories)
+            {
+                <a class="opt @(Model.Category == c.Slug ? "active" : "")" asp-action="Catalog" asp-route-slug="@slug"
+                   asp-route-cat="@c.Slug" asp-route-q="@Model.Query" asp-route-sort="@Model.Sort">
+                    <span>@c.Name</span><span>@c.Count</span>
+                </a>
+            }
+        </div>
+
+        <form method="get" asp-action="Catalog" asp-route-slug="@slug" class="stack">
+            @if (Model.Category != "All") { <input type="hidden" name="cat" value="@Model.Category" /> }
+            @if (!string.IsNullOrWhiteSpace(Model.Query)) { <input type="hidden" name="q" value="@Model.Query" /> }
+            <input type="hidden" name="sort" value="@Model.Sort" />
+            <div>
+                <h4>Price (EGP)</h4>
+                <div class="price-range">
+                    <input type="number" name="min" min="0" placeholder="Min" aria-label="Minimum price" value="@Model.Min" />
+                    <input type="number" name="max" min="0" placeholder="Max" aria-label="Maximum price" value="@Model.Max" />
+                </div>
+            </div>
+            <label class="check"><input type="checkbox" name="inStock" value="true" checked="@Model.InStock" /> In stock only</label>
+            <button class="btn small" type="submit">Apply</button>
+        </form>
+    </aside>
+
+    <section>
+        <div class="tools">
+            <span class="muted small" aria-live="polite">
+                Showing @Model.Products.Count product@(Model.Products.Count == 1 ? "" : "s")@(string.IsNullOrWhiteSpace(Model.Query) ? "" : $" for “{Model.Query}”")
+            </span>
+            <form method="get" asp-action="Catalog" asp-route-slug="@slug" class="row small">
+                @if (Model.Category != "All") { <input type="hidden" name="cat" value="@Model.Category" /> }
+                @if (!string.IsNullOrWhiteSpace(Model.Query)) { <input type="hidden" name="q" value="@Model.Query" /> }
+                @if (Model.Min.HasValue) { <input type="hidden" name="min" value="@Model.Min" /> }
+                @if (Model.Max.HasValue) { <input type="hidden" name="max" value="@Model.Max" /> }
+                @if (Model.InStock) { <input type="hidden" name="inStock" value="true" /> }
+                <label for="sort">Sort</label>
+                <select id="sort" name="sort" onchange="this.form.submit()">
+                    <option value="new" selected="@(Model.Sort == "new")">Newest</option>
+                    <option value="low" selected="@(Model.Sort == "low")">Price: low to high</option>
+                    <option value="high" selected="@(Model.Sort == "high")">Price: high to low</option>
+                </select>
+                <noscript><button class="btn small" type="submit">Sort</button></noscript>
+            </form>
+        </div>
+
+        @if (Model.Products.Any())
+        {
+            <div class="products grid-sm">
+                @foreach (var p in Model.Products)
+                {
+                    <partial name="_ProductCard" model="p" />
+                }
+            </div>
+        }
+        else
+        {
+            <div class="card tint">
+                <h3>No products match</h3>
+                <p class="muted small">Try a different category or price range.</p>
+                <a class="btn" asp-action="Catalog" asp-route-slug="@slug">Clear all filters</a>
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,18 @@
+@model ProductDto
+@{
+    var slug = (string)ViewContext.RouteData.Values["slug"]!;
+}
+<a class="pcard" asp-controller="Store" asp-action="Product" asp-route-slug="@slug" asp-route-id="@Model.Id">
+    <div class="ph tone-@ViewHelpers.Tone(Model.CategoryName)">@Model.CategoryName</div>
+    <span class="cat-l">@Model.CategoryName</span>
+    <span class="nm">@Model.Name</span>
+    <span class="pr">@ViewHelpers.Egp(Model.Price)</span>
+    @if (Model.Stock <= 0)
+    {
+        <span class="pill out">Sold out</span>
+    }
+    else if (Model.Stock <= 5)
+    {
+        <span class="pill low">Only @Model.Stock left</span>
+    }
+</a>

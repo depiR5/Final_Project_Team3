@@ -1,4 +1,5 @@
 using Demo_BLL.Interfaces;
+using Demo_BLL.Services;
 using Demo_BLL.Services.Auth;
 using Demo_BLL.Services.Customers;
 using Demo_BLL.Services.Stores;
@@ -35,7 +36,9 @@ public static class DependencyInjection
 
         // Owner area
 
-        // Shop / cart
+        // Shop / cart (Said)
+        services.AddScoped<IStorefrontService, StorefrontService>();
+        services.AddScoped<ICartService, CartService>();
 
         // Checkout / admin
 

@@ -1,5 +1,9 @@
 using System.Threading.RateLimiting;
 using Demo_BLL;
+
+using OnlineDemo_PL.Routing;
+using OnlineDemo_PL.Services;
+
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,16 +17,25 @@ namespace OnlineDemo_PL
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+
+            
+            // قيد الـ slug: يمنع إن /Home أو /css وغيرهم يتفسّروا كأنهم متاجر
+            builder.Services.Configure<RouteOptions>(o => o.ConstraintMap["storeSlug"] = typeof(StoreSlugRouteConstraint));
+
             builder.Services.AddControllersWithViews(options =>
             {
                 // CSRF protection for every unsafe request (POST/PUT/DELETE) by default.
                 options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
             });
+
             builder.Services.AddDbContext<Demo_DAL.Contexts.AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             // Also registers IPasswordHasher<User>, used by owner accounts and Platform Admin sign-in.
             builder.Services.AddBusinessLogic();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentCustomerService, CurrentCustomerService>();
 
             builder.Services
                 .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -87,6 +100,22 @@ namespace OnlineDemo_PL
             app.UseAuthorization();
 
             app.MapStaticAssets();
+
+            // السلة: /{slug}/cart/{action}  (لازم تيجي قبل route المتجر)
+            app.MapControllerRoute(
+                name: "store-cart",
+                pattern: "{slug:storeSlug}/cart/{action=Index}",
+                defaults: new { controller = "Cart" })
+                .WithStaticAssets();
+
+            // المتجر: /{slug} و/{slug}/catalog و/{slug}/product/{id}
+            // (مسارات الحساب {slug}/account/... بتاعة أحمد attribute routes ومش بتتعارض لأن مفيش action بالاسم ده هنا)
+            app.MapControllerRoute(
+                name: "store",
+                pattern: "{slug:storeSlug}/{action=Index}/{id?}",
+                defaults: new { controller = "Store" })
+                .WithStaticAssets();
+
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")

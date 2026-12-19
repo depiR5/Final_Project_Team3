@@ -42,6 +42,10 @@ namespace Demo_DAL.Contexts
         public DbSet<DiscountRedemption> DiscountRedemptions => Set<DiscountRedemption>();
         public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
 
+        // Cart (Storefront)
+        public DbSet<Cart> Carts => Set<Cart>();
+        public DbSet<CartItem> CartItems => Set<CartItem>();
+
         // Audit and Notifications
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
         public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
